@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="title desc">
+  <title id="title">HoldRight — Evidence-Updating Debit-Hold System</title>
+  <desc id="desc">Stylized fraud-risk visualization showing FIFO, Proportional, and LIFO taint tracing bounds, the disagreement band, and verified HoldRight benchmark metrics.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#121611"/>
+      <stop offset="55%" stop-color="#192018"/>
+      <stop offset="100%" stop-color="#11191d"/>
+    </linearGradient>
+    <linearGradient id="bandGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#d7f36a"/>
+      <stop offset="50%" stop-color="#85baff"/>
+      <stop offset="100%" stop-color="#ff7657"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" fill="url(#bg)"/>
+
+  <!-- subtle engineering grid -->
+  <g stroke="#2a3326" stroke-width="1" opacity="0.55">
+    <path d="M0 112H1200M0 224H1200M0 336H1200M0 448H1200"/>
+    <path d="M120 0V560M240 0V560M360 0V560M480 0V560M600 0V560M720 0V560M840 0V560M960 0V560M1080 0V560"/>
+  </g>
+
+  <!-- glow accents -->
+  <circle cx="950" cy="120" r="180" fill="#85baff" opacity="0.06"/>
+  <circle cx="220" cy="460" r="160" fill="#d7f36a" opacity="0.06"/>
+
+  <!-- Left column: identity -->
+  <g transform="translate(76, 98)">
+    <rect x="0" y="0" width="232" height="34" rx="17" fill="#20291e" stroke="#3c4b35"/>
+    <circle cx="20" cy="17" r="5" fill="#d7f36a"/>
+    <text x="34" y="22" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#d7f36a" letter-spacing="1.2">V1.0.0 · SYNTHETIC LAB</text>
+
+    <text x="0" y="128" font-family="Arial,Helvetica,sans-serif" font-size="78" font-weight="800" fill="#f3f6ee" letter-spacing="-1.5">HoldRight</text>
+    <text x="2" y="170" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="600" fill="#85baff">Evidence-updating debit-hold system</text>
+    <text x="2" y="206" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#a8b3a2">How much disputed money should be held, for how long,</text>
+    <text x="2" y="230" font-family="Arial,Helvetica,sans-serif" font-size="17" fill="#a8b3a2">and when should it be released or escalated?</text>
+
+    <!-- Metric pills -->
+    <g transform="translate(0, 276)">
+      <rect x="0" y="0" width="178" height="68" rx="14" fill="#1d241b" stroke="#32402d"/>
+      <text x="16" y="26" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9fb09a">SEALED TEST PR-AUC</text>
+      <text x="16" y="54" font-family="ui-monospace,Consolas,monospace" font-size="24" font-weight="700" fill="#d7f36a">0.4298</text>
+
+      <rect x="192" y="0" width="192" height="68" rx="14" fill="#1d241b" stroke="#32402d"/>
+      <text x="208" y="26" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9fb09a">VS FULL FREEZE HARM</text>
+      <text x="208" y="54" font-family="ui-monospace,Consolas,monospace" font-size="24" font-weight="700" fill="#85baff">20.6x LESS</text>
+
+      <rect x="398" y="0" width="144" height="68" rx="14" fill="#1d241b" stroke="#32402d"/>
+      <text x="414" y="26" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#9fb09a">QUEUE EXPIRY</text>
+      <text x="414" y="54" font-family="ui-monospace,Consolas,monospace" font-size="24" font-weight="700" fill="#ff7657">3.3%</text>
+    </g>
+
+    <text x="2" y="388" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#7c8777">IBM AML HI-SMALL (5.08M) · FIFO / LIFO / PROP · FASTAPI · STREAMLIT · 42/42 PYTEST</text>
+  </g>
+
+  <!-- Right column: tracing disagreement band card -->
+  <g transform="translate(686, 86)">
+    <rect x="0" y="0" width="444" height="388" rx="22" fill="#181e17" stroke="#364231" stroke-width="2"/>
+    <rect x="24" y="24" width="396" height="44" rx="10" fill="#222b1f"/>
+    <text x="40" y="51" font-family="ui-monospace,Consolas,monospace" font-size="14" font-weight="700" fill="#e8eee2">CASE: hold_gaming_2027</text>
+    <text x="342" y="51" font-family="ui-monospace,Consolas,monospace" font-size="12" fill="#d7f36a">EXACT</text>
+
+    <!-- Rule comparison bars -->
+    <text x="28" y="106" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#a8b3a2">FIFO (Clayton's Case)</text>
+    <rect x="28" y="116" width="388" height="22" rx="11" fill="#252e22"/>
+    <rect x="28" y="116" width="12" height="22" rx="6" fill="#d7f36a"/>
+    <text x="352" y="106" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#d7f36a">INR 0</text>
+
+    <text x="28" y="170" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#a8b3a2">Proportional (Haircut)</text>
+    <rect x="28" y="180" width="388" height="22" rx="11" fill="#252e22"/>
+    <rect x="28" y="180" width="194" height="22" rx="11" fill="#85baff"/>
+    <text x="336" y="170" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#85baff">INR 25K</text>
+
+    <text x="28" y="234" font-family="ui-monospace,Consolas,monospace" font-size="13" fill="#a8b3a2">LIFO (Newest First)</text>
+    <rect x="28" y="244" width="388" height="22" rx="11" fill="#252e22"/>
+    <rect x="28" y="244" width="388" height="22" rx="11" fill="#ff7657"/>
+    <text x="336" y="234" font-family="ui-monospace,Consolas,monospace" font-size="13" font-weight="700" fill="#ff7657">INR 50K</text>
+
+    <!-- Disagreement band callout -->
+    <rect x="28" y="286" width="388" height="8" rx="4" fill="url(#bandGrad)"/>
+    <text x="28" y="314" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d7f36a">FLOOR (0)</text>
+    <text x="150" y="314" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#d9e2d4">DISAGREEMENT BAND</text>
+    <text x="342" y="314" font-family="ui-monospace,Consolas,monospace" font-size="11" fill="#ff7657">CEIL (50K)</text>
+
+    <!-- Lifecycle flow -->
+    <line x1="56" y1="348" x2="386" y2="348" stroke="#3d4b37" stroke-width="2"/>
+    <circle cx="56" cy="348" r="7" fill="#d7f36a"/>
+    <circle cx="166" cy="348" r="7" fill="#85baff"/>
+    <circle cx="276" cy="348" r="7" fill="#ff7657"/>
+    <circle cx="386" cy="348" r="7" fill="#d7f36a"/>
+    <text x="38" y="370" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fb09a">INIT</text>
+    <text x="136" y="370" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fb09a">INCREASE</text>
+    <text x="250" y="370" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fb09a">ESCALATE</text>
+    <text x="360" y="370" font-family="ui-monospace,Consolas,monospace" font-size="10" fill="#9fb09a">RELEASE</text>
+  </g>
+</svg>

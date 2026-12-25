@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/holdright.svg" width="100%" alt="HoldRight — Evidence-Updating Debit-Hold System banner" />
+</p>
+
 # HoldRight
 
 > **An evidence-updating debit-hold research prototype** — testing how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
