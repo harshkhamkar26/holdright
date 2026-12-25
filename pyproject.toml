@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "holdright"
+version = "0.1.0"
+description = "Evidence-updating debit-hold research prototype with event-time replay and multi-rule taint tracing."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Harsh Khamkar" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+data = ["numpy>=1.26", "pandas>=2.2", "pydantic>=2.0"]
+ml = ["scikit-learn>=1.5", "lightgbm>=4.5", "networkx>=3.3"]
+app = ["fastapi>=0.115", "uvicorn>=0.30", "streamlit>=1.38"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-ra -q"
+markers = [
+    "rawdata: tests requiring locally downloaded third-party datasets under data/raw/",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
