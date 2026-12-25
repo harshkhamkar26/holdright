@@ -7,6 +7,7 @@
 > **An evidence-updating debit-hold research prototype** — testing how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
 **Status:** `v1.0.0` — All 7 Phases Complete · `42/42 pytest` passing · Sealed Test Evaluated  
+**Live Public Demo:** https://holdright-omega.vercel.app *(Swagger API Docs: https://holdright-omega.vercel.app/api/docs)*  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
 **Disclaimer:** Built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or live Indian UPI performance.**
 
