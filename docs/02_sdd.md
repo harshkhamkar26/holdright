@@ -8,11 +8,11 @@
 
 ## 1. Architectural Principles
 
-1. **Event-time causality by construction:** The replay engine emits one immutable `Event` at a time. Downstream modules (tracing, graph features, scoring, policy) never receive the full future ledger.
-2. **Exact money arithmetic:** All balances, transfers, taint lots, and hold amounts use **integer minor units** (e.g., paise / cents) with deterministic remainder allocation (never floating-point sums for ledgers).
+1. **Event-time causality by construction:** `EventTimeReplayEngine` emits one immutable `ReplayEvent` at a time sorted by `(visible_time, sort_priority, event_id)`. Ground-truth `LabelRecord` objects are structurally separated from `TransactionEvent` so downstream tracing, graph features, scoring, and policy modules cannot peek at future rows or target labels.
+2. **Exact money arithmetic:** All balances, transfers, taint lots, and hold amounts use currency-aware **integer minor units** (e.g., 2 dp for INR/USD/EUR, 0 dp for JPY, 8 dp for BTC; `float` inputs explicitly rejected with `TypeError`).
 3. **Separable policy engine:** `BaseHoldPolicy` exposes one interface so `HoldRightPolicy` and all 5 baselines execute inside the **exact same replay loop** with identical inputs.
 4. **Append-only audit trail:** Every hold decision appends an immutable `HoldDecisionRecord` explaining *why* the hold changed—supporting contestability, debugging, and replay verification.
-5. **Clean separation of datasets:** IBM AML (`HI-Small`), `AMLSim` sample, and custom scam scenarios share one canonical event schema via thin adapters, while evaluation reports keep their metrics strictly separated.
+5. **Clean separation of datasets:** IBM AML (`HI-Small`), `AMLSim` sample, and the 7 custom HoldRight scam/adversarial scenario families share one canonical event schema via thin adapters, while evaluation reports keep their metrics strictly separated.
 
 ---
 

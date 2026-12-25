@@ -2,7 +2,7 @@
 
 > **An evidence-updating debit-hold system** — studying how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
-**Status:** Phase 0 (Planning, Documentation, UML & Dataset Provenance Complete — implementation pending approval)  
+**Status:** Phase 1 Complete (Event-Time Replay Engine, Anti-Leakage Tests, IBM AML / AMLSim Adapters & 7 Scam/2027–28 Scenarios) — awaiting Phase 2 approval  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
 **Disclaimer:** Research and engineering prototype built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or real-world Indian UPI performance.**
 
@@ -71,14 +71,14 @@ If it loses against a simpler baseline, we will report that honestly.
 
 | Phase | Deliverable | Status |
 |---|---|---|
-| **0** | Repo setup, SRS/SDD, UML suite, prior-work & licence audit, dataset download & checksums | **In Review** |
-| **1** | Event-time replay engine, anti-leakage tests, IBM AML loader & separate scam scenario generator | Planned |
-| **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | Planned |
+| **0** | Repo setup, SRS/SDD, UML suite, prior-work & licence audit, dataset download & checksums | **Done** |
+| **1** | Event-time replay engine, anti-leakage tests, IBM AML loader & 7 scam/adversarial scenarios | **Done (16/16 pytest)** |
+| **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | **Next** |
 | **3** | FIFO, LIFO, Proportional tracing engines with exact `Decimal`/minor-unit conservation tests | Planned |
 | **4** | Hold-update policy + 5 baselines + analyst-capacity simulator + adversarial & 2027–2028 stress tests | Planned |
 | **5** | Case workflow mapped line-by-line to official RBI 27 Nov 2026 PDF text (effective 1 Jul 2027) | Planned |
 | **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | Planned |
-| **7** | Final evaluation report, demo video script, technical article, honest resume bullets & interview Qs | Planned |
+| **7** | Final evaluation report, demo video script, technical article, honest resume bullets, interview Qs & GitHub profile README update | Planned |
 
 ---
 

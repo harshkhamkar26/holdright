@@ -5,20 +5,69 @@ classDiagram
     class Account {
         +str account_id
         +str bank_id
-        +int balance_minor
-        +str archetype
+        +str currency
+        +int initial_balance_minor
+        +AccountArchetype archetype
         +datetime created_at
+        +DatasetSource source
     }
 
     class TransactionEvent {
         +str tx_id
         +datetime event_time
         +datetime visible_time
-        +str from_acct
-        +str to_acct
-        +int amount_minor
-        +str currency
+        +str from_account_id
+        +str to_account_id
+        +int amount_paid_minor
+        +str payment_currency
+        +int amount_received_minor
+        +str receiving_currency
         +str channel
+        +bool is_self_loop
+        +bool is_fx_mismatch
+    }
+
+    class EvidenceEvent {
+        +str event_id
+        +EventType event_type
+        +datetime event_time
+        +datetime visible_time
+        +str case_id
+        +str account_id
+        +str seed_tx_id
+        +int amount_minor
+    }
+
+    class LabelRecord {
+        <<held out from replay>>
+        +str entity_id
+        +bool is_illicit
+        +str label_kind
+        +str pattern_tag
+    }
+
+    class ReplayEvent {
+        +datetime visible_time
+        +int sort_priority
+        +str event_id
+        +EventType event_type
+        +payload
+    }
+
+    class EventTimeReplayEngine {
+        -tuple~ReplayEvent~ _sorted_events
+        -int _reordered_count
+        +stats ReplayStats
+        +stream(until_time)
+        +run(consumer, until_time) ReplayStats
+    }
+
+    class ReplayContext {
+        +datetime as_of_time
+        +int seq_index
+        +int tx_seen
+        +int evidence_seen
+        +has_seen(event_id) bool
     }
 
     class TaintLot {
@@ -100,6 +149,10 @@ classDiagram
         +str approver_role
     }
 
+    ReplayEvent o-- TransactionEvent : wraps
+    ReplayEvent o-- EvidenceEvent : wraps
+    EventTimeReplayEngine o-- ReplayEvent : emits chronologically
+    EventTimeReplayEngine --> ReplayContext : passes read-only view
     TracingRule <|.. FIFOTracer
     TracingRule <|.. LIFOTracer
     TracingRule <|.. ProportionalTracer

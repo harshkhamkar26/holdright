@@ -31,6 +31,13 @@ All integrity hashes are recorded in [`checksums.sha256`](checksums.sha256).
   3. **Minute-level resolution:** Format is `YYYY/MM/DD HH:MM`. Multiple transfers within the same minute require deterministic tie-breaking.
   4. **Self-loops & multi-currency rows:** Contains `Reinvestment` self-transfers and FX pairs (`Payment Currency` vs. `Receiving Currency`). Tracing conservation checks must normalize currency explicitly or partition per currency.
   5. **No bank balance / complaint arrival / customer reply fields:** IBM AML models multi-day virtual-world bank laundering, NOT Indian UPI instant holds.
+- **Verified Full-File Profile (`scripts/profile_phase1.py`, 2026-12-25):**
+  - Total rows: **5,078,345** (`2022-09-01 00:00 UTC` → `2022-09-18 16:18 UTC`)
+  - Laundering positives: **5,177 (0.1019%)** — severe imbalance (~1 in 981)
+  - Self-loops: **591,212 (11.64%)** *(concentrated heavily in early timestamps — 73.6% in first 200k rows!)*
+  - FX mismatches (`Payment Currency != Receiving Currency`): **72,170 (1.42%)**
+  - Out-of-order rows (`ts < prev_ts`): **2,418,736 (47.6%)**
+  - Top currencies: USD (`1,895,172`), EUR (`1,168,297`), CHF (`234,860`), Yuan (`213,752`), Shekel (`192,184`), Rupee (`190,202`)
 
 ### B. IBM AMLSim Official Sample — `20K_cycle200`
 - **Folder:** `data/raw/ibm_amlsim_sample/`
@@ -40,6 +47,7 @@ All integrity hashes are recorded in [`checksums.sha256`](checksums.sha256).
 - **Official Source:** [IBM/AMLSim](https://github.com/IBM/AMLSim) (`sample/20K_cycle200.tgz`)
 - **Licence:** **Apache-2.0**
 - **Access Date:** 2026-12-25
+- **Verified Profile:** `20,000 nodes` (`945 fraud nodes`, 4.73%), `117,805 transactions`, `14 self-loops`, `0 out-of-order`.
 - **Purpose:** Lightweight fixture for fast unit tests, smoke tests, and cycle-typology conservation verification.
 
 ### C. HoldRight Synthetic Scam & Adversarial Scenarios *(Phase 1)*
