@@ -1,0 +1,54 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+kaggle.json
+
+# Raw & derived datasets (DO NOT commit — governed by third-party licences e.g. CDLA-Sharing-1.0)
+data/raw/
+data/processed/
+data/cache/
+*.csv
+*.csv.zip
+*.zip
+*.tgz
+*.tar.gz
+*.parquet
+*.feather
+*.db
+*.sqlite
+*.sqlite3
+
+# Trained models & large run outputs
+models/
+outputs/
+*.pkl
+*.joblib
+*.pt
+*.onnx
+
+# OS / IDE / OneDrive temp artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.tmp
