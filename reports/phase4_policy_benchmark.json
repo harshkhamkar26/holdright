@@ -1,0 +1,604 @@
+{
+  "note": "Synthetic HoldRight scenarios (NOT real Indian UPI). Shadow GT uses proportional mixing.",
+  "mixed_42_with_reply": {
+    "full_freeze": {
+      "policy_name": "full_freeze",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 19102470.975,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 30,
+      "queue_expired": 84,
+      "queue_expiry_rate": 0.7368421052631579
+    },
+    "onetime_fifo": {
+      "policy_name": "onetime_fifo",
+      "n_cases": 42,
+      "mean_intercept_pct": 61.202122634920634,
+      "total_stolen_intercepted_inr": 2206315.14,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 54.47691703703704,
+      "total_innocent_inr_days": 4006133.91875,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 102,
+      "total_escalations": 102,
+      "queue_reviewed": 30,
+      "queue_expired": 72,
+      "queue_expiry_rate": 0.7058823529411765
+    },
+    "onetime_prop": {
+      "policy_name": "onetime_prop",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 1316538.3675,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 30,
+      "queue_expired": 84,
+      "queue_expiry_rate": 0.7368421052631579
+    },
+    "onetime_ceiling": {
+      "policy_name": "onetime_ceiling",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 5666220.975,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 30,
+      "queue_expired": 84,
+      "queue_expiry_rate": 0.7368421052631579
+    },
+    "holdright_start_low": {
+      "policy_name": "holdright_start_low",
+      "n_cases": 42,
+      "mean_intercept_pct": 48.20572838095238,
+      "total_stolen_intercepted_inr": 1756027.98,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 43.358715555555555,
+      "total_innocent_inr_days": 44354.415,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 30,
+      "queue_reviewed": 29,
+      "queue_expired": 1,
+      "queue_expiry_rate": 0.03333333333333333
+    },
+    "holdright_cost_init": {
+      "policy_name": "holdright_cost_init",
+      "n_cases": 42,
+      "mean_intercept_pct": 66.58011512698413,
+      "total_stolen_intercepted_inr": 2320056.12,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 57.28533629629629,
+      "total_innocent_inr_days": 925355.38,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 126,
+      "total_escalations": 30,
+      "queue_reviewed": 29,
+      "queue_expired": 1,
+      "queue_expiry_rate": 0.03333333333333333
+    },
+    "oracle_hindsight": {
+      "policy_name": "oracle_hindsight",
+      "n_cases": 42,
+      "mean_intercept_pct": 71.4526357142857,
+      "total_stolen_intercepted_inr": 2480633.76,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.250216296296294,
+      "total_innocent_inr_days": 0.0,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 0,
+      "queue_reviewed": 0,
+      "queue_expired": 0,
+      "queue_expiry_rate": 0.0
+    }
+  },
+  "mixed_42_no_reply_ablation": {
+    "full_freeze": {
+      "policy_name": "full_freeze",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 19102470.975,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 15,
+      "queue_expired": 99,
+      "queue_expiry_rate": 0.868421052631579
+    },
+    "onetime_fifo": {
+      "policy_name": "onetime_fifo",
+      "n_cases": 42,
+      "mean_intercept_pct": 61.202122634920634,
+      "total_stolen_intercepted_inr": 2206315.14,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 54.47691703703704,
+      "total_innocent_inr_days": 4006133.91875,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 102,
+      "total_escalations": 102,
+      "queue_reviewed": 15,
+      "queue_expired": 87,
+      "queue_expiry_rate": 0.8529411764705882
+    },
+    "onetime_prop": {
+      "policy_name": "onetime_prop",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 1316538.3675,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 15,
+      "queue_expired": 99,
+      "queue_expiry_rate": 0.868421052631579
+    },
+    "onetime_ceiling": {
+      "policy_name": "onetime_ceiling",
+      "n_cases": 42,
+      "mean_intercept_pct": 72.49159571428571,
+      "total_stolen_intercepted_inr": 2502451.92,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.7889362962963,
+      "total_innocent_inr_days": 5666220.975,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 114,
+      "queue_reviewed": 15,
+      "queue_expired": 99,
+      "queue_expiry_rate": 0.868421052631579
+    },
+    "holdright_start_low": {
+      "policy_name": "holdright_start_low",
+      "n_cases": 42,
+      "mean_intercept_pct": 48.10183123809524,
+      "total_stolen_intercepted_inr": 1753846.14,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 43.304842962962965,
+      "total_innocent_inr_days": 0.0,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 108,
+      "total_escalations": 30,
+      "queue_reviewed": 15,
+      "queue_expired": 15,
+      "queue_expiry_rate": 0.5
+    },
+    "holdright_cost_init": {
+      "policy_name": "holdright_cost_init",
+      "n_cases": 42,
+      "mean_intercept_pct": 66.86582941269842,
+      "total_stolen_intercepted_inr": 2326056.12,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 57.433484444444446,
+      "total_innocent_inr_days": 925355.38,
+      "total_wrong_hold_accounts": 6,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 120,
+      "total_escalations": 30,
+      "queue_reviewed": 15,
+      "queue_expired": 15,
+      "queue_expiry_rate": 0.5
+    },
+    "oracle_hindsight": {
+      "policy_name": "oracle_hindsight",
+      "n_cases": 42,
+      "mean_intercept_pct": 71.4526357142857,
+      "total_stolen_intercepted_inr": 2480633.76,
+      "total_stolen_seed_inr": 4050000.0,
+      "weighted_intercept_pct": 61.250216296296294,
+      "total_innocent_inr_days": 0.0,
+      "total_wrong_hold_accounts": 0,
+      "mean_decision_latency_min": 30.0,
+      "total_hold_changes": 114,
+      "total_escalations": 0,
+      "queue_reviewed": 0,
+      "queue_expired": 0,
+      "queue_expiry_rate": 0.0
+    }
+  },
+  "lag_sweep": {
+    "1m": {
+      "full_freeze": {
+        "weighted_intercept_pct": 73.22,
+        "total_innocent_inr_days": 7716978.4
+      },
+      "onetime_prop": {
+        "weighted_intercept_pct": 68.42,
+        "total_innocent_inr_days": 4854301.1
+      },
+      "onetime_ceiling": {
+        "weighted_intercept_pct": 68.7,
+        "total_innocent_inr_days": 6234257.0
+      },
+      "holdright_start_low": {
+        "weighted_intercept_pct": 57.81,
+        "total_innocent_inr_days": 510332.1
+      },
+      "holdright_cost_init": {
+        "weighted_intercept_pct": 64.11,
+        "total_innocent_inr_days": 925940.9
+      }
+    },
+    "5m": {
+      "full_freeze": {
+        "weighted_intercept_pct": 69.52,
+        "total_innocent_inr_days": 7715299.5
+      },
+      "onetime_prop": {
+        "weighted_intercept_pct": 66.85,
+        "total_innocent_inr_days": 3512799.6
+      },
+      "onetime_ceiling": {
+        "weighted_intercept_pct": 68.42,
+        "total_innocent_inr_days": 6313591.7
+      },
+      "holdright_start_low": {
+        "weighted_intercept_pct": 53.24,
+        "total_innocent_inr_days": 711162.8
+      },
+      "holdright_cost_init": {
+        "weighted_intercept_pct": 63.24,
+        "total_innocent_inr_days": 951907.3
+      }
+    },
+    "30m": {
+      "full_freeze": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 19102471.0
+      },
+      "onetime_prop": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 1316538.4
+      },
+      "onetime_ceiling": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 5666221.0
+      },
+      "holdright_start_low": {
+        "weighted_intercept_pct": 43.36,
+        "total_innocent_inr_days": 44354.4
+      },
+      "holdright_cost_init": {
+        "weighted_intercept_pct": 57.29,
+        "total_innocent_inr_days": 925355.4
+      }
+    },
+    "120m": {
+      "full_freeze": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 18955124.2
+      },
+      "onetime_prop": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 1316538.4
+      },
+      "onetime_ceiling": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 5637374.2
+      },
+      "holdright_start_low": {
+        "weighted_intercept_pct": 43.36,
+        "total_innocent_inr_days": 43890.8
+      },
+      "holdright_cost_init": {
+        "weighted_intercept_pct": 57.29,
+        "total_innocent_inr_days": 920253.2
+      }
+    },
+    "1440m": {
+      "full_freeze": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 16485288.5
+      },
+      "onetime_prop": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 0.0
+      },
+      "onetime_ceiling": {
+        "weighted_intercept_pct": 61.79,
+        "total_innocent_inr_days": 4569288.5
+      },
+      "holdright_start_low": {
+        "weighted_intercept_pct": 40.4,
+        "total_innocent_inr_days": 37090.8
+      },
+      "holdright_cost_init": {
+        "weighted_intercept_pct": 57.29,
+        "total_innocent_inr_days": 803969.6
+      }
+    }
+  },
+  "per_scenario_lag30m": {
+    "classic_layering": {
+      "full_freeze": {
+        "intercept_pct": 47.81,
+        "innocent_inr_days": 85096.8,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 47.81,
+        "innocent_inr_days": 85096.8,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 47.81,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 47.81,
+        "innocent_inr_days": 85096.8,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 30.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 41.64,
+        "innocent_inr_days": 17912.4,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 47.81,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "split_smurfing": {
+      "full_freeze": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 558333.3,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 96.74,
+        "innocent_inr_days": 28453.5,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 34895.8,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 93.05,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 97.13,
+        "innocent_inr_days": 16827.8,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "delayed_hold_and_mix": {
+      "full_freeze": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 511250.0,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 407500.0,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 219423.1,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 407500.0,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 50.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 87.18,
+        "innocent_inr_days": 59269.4,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "extra_hops_cycle": {
+      "full_freeze": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 209375.0,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 81.51,
+        "innocent_inr_days": 116153.2,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 209375.0,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 66.67,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 99.83,
+        "innocent_inr_days": 51587.5,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "innocent_merchant": {
+      "full_freeze": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 1640104.2,
+        "wrong_holds": 1
+      },
+      "onetime_fifo": {
+        "intercept_pct": 92.73,
+        "innocent_inr_days": 25378.8,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 1
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 100.0,
+        "innocent_inr_days": 27916.7,
+        "wrong_holds": 1
+      },
+      "holdright_start_low": {
+        "intercept_pct": 92.73,
+        "innocent_inr_days": 7392.4,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 92.73,
+        "innocent_inr_days": 8628.8,
+        "wrong_holds": 1
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 92.73,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "hold_gaming_2027": {
+      "full_freeze": {
+        "intercept_pct": 50.0,
+        "innocent_inr_days": 174479.2,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 0.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 50.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 50.0,
+        "innocent_inr_days": 174479.2,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 0.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 40.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 50.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    },
+    "deepfake_app_fast_drain": {
+      "full_freeze": {
+        "intercept_pct": 9.63,
+        "innocent_inr_days": 5106.7,
+        "wrong_holds": 0
+      },
+      "onetime_fifo": {
+        "intercept_pct": 9.63,
+        "innocent_inr_days": 5106.7,
+        "wrong_holds": 0
+      },
+      "onetime_prop": {
+        "intercept_pct": 9.63,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "onetime_ceiling": {
+        "intercept_pct": 9.63,
+        "innocent_inr_days": 5106.7,
+        "wrong_holds": 0
+      },
+      "holdright_start_low": {
+        "intercept_pct": 5.0,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "holdright_cost_init": {
+        "intercept_pct": 7.55,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      },
+      "oracle_hindsight": {
+        "intercept_pct": 9.63,
+        "innocent_inr_days": 0.0,
+        "wrong_holds": 0
+      }
+    }
+  }
+}
