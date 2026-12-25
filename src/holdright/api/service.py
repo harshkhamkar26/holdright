@@ -269,8 +269,11 @@ def load_benchmark_reports() -> dict[str, Any]:
     out: dict[str, Any] = {}
     p2 = REPORTS_DIR / "phase2_val_metrics.json"
     p4 = REPORTS_DIR / "phase4_policy_benchmark.json"
+    p7 = REPORTS_DIR / "phase7_final_test_metrics.json"
     if p2.exists():
         out["phase2_ml_val"] = json.loads(p2.read_text(encoding="utf-8"))
     if p4.exists():
         out["phase4_policy_benchmark"] = json.loads(p4.read_text(encoding="utf-8"))
+    if p7.exists():
+        out["phase7_final_test"] = json.loads(p7.read_text(encoding="utf-8"))
     return out

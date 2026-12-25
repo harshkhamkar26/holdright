@@ -1,0 +1,21 @@
+# Keep Vercel bundle lean — exclude raw datasets, models, tests & local venvs
+data/raw/
+data/processed/
+data/cache/
+models/
+outputs/
+tests/
+scripts/
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+.git/
+*.csv
+*.zip
+*.tgz
+*.npy
+*.joblib
+*.pkl
+*.db
+*.sqlite

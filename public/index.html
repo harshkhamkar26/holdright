@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HoldRight — Interactive Evidence-Updating Debit-Hold Demo</title>
+  <meta name="description" content="Public interactive demo of HoldRight: causal event-time replay, FIFO/LIFO/Proportional taint tracing, Bayesian cost-weighted hold sizing, SHA-256 hash-chained audit logs, and honest benchmarks." />
+  <style>
+    :root {
+      --bg: #111510;
+      --bg-elev: #171c15;
+      --card: #1b2219;
+      --card-2: #222a20;
+      --border: #2f3b2b;
+      --text: #eef3e8;
+      --muted: #9ba895;
+      --lime: #d7f36a;
+      --blue: #85baff;
+      --coral: #ff7657;
+      --amber: #f5b942;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: radial-gradient(circle at 12% 0%, #1d2619 0%, var(--bg) 42%), var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px 64px; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px var(--lime); }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+    .hdr-links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-link {
+      font-family: var(--mono); font-size: 12px; padding: 8px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+    }
+    .btn-link.primary { background: var(--lime); color: #121611; border-color: var(--lime); font-weight: 700; }
+    .banner {
+      margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 13px;
+      border: 1px solid #594420; background: #261e12; color: #f6d58e;
+    }
+    .controls {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 16px; display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      align-items: end;
+    }
+    label { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+    select, input[type="range"] { width: 100%; }
+    select {
+      background: var(--bg-elev); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 10px; border-radius: 8px; font-size: 14px;
+    }
+    .presets { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .preset {
+      font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      background: var(--card-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .preset.active, .preset:hover { color: #121611; background: var(--lime); border-color: var(--lime); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); padding: 8px 0; }
+    .kpis {
+      display: grid; gap: 12px; margin: 18px 0;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    }
+    .kpi .k { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .kpi .v { font-family: var(--mono); font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
+    .tab {
+      font-family: var(--mono); font-size: 12px; padding: 9px 14px; border-radius: 9px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
+    }
+    .tab.active { background: var(--blue); color: #0e141c; border-color: var(--blue); font-weight: 700; }
+    .panel {
+      display: none; background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px;
+    }
+    .panel.active { display: block; }
+    h2 { margin: 0 0 8px; font-size: 18px; }
+    h3 { margin: 20px 0 8px; font-size: 15px; color: var(--blue); }
+    .note { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+    .graph-box {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; overflow-x: auto; margin-bottom: 16px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; overflow-x: auto; display: block; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; background: var(--bg-elev); }
+    td.num, th.num { text-align: right; font-family: var(--mono); }
+    .pill {
+      display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 7px;
+      border-radius: 999px; background: var(--card-2); border: 1px solid var(--border);
+    }
+    .pill.ok { color: var(--lime); border-color: #465b2b; }
+    .pill.warn { color: var(--coral); border-color: #6b3428; }
+    .pill.blue { color: var(--blue); border-color: #2f4b6e; }
+    .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 16px; }
+    .bar-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .bar-row { margin: 9px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-bottom: 4px; }
+    .bar-track { height: 10px; background: #263024; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+    .loading { font-family: var(--mono); color: var(--lime); font-size: 13px; padding: 10px 0; }
+    footer { margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center; }
+    @media (max-width: 640px) { h1 { font-size: 22px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <h1>HoldRight</h1>
+        <div class="sub">Evidence-updating debit-hold system · Live Python FastAPI on Vercel</div>
+      </div>
+    </div>
+    <div class="hdr-links">
+      <a class="btn-link" href="/api/docs" target="_blank" rel="noreferrer">API Docs ↗</a>
+      <a class="btn-link" href="https://github.com/harshkhamkar26/holdright/blob/main/docs/08_final_evaluation_report.md" target="_blank" rel="noreferrer">Eval Report ↗</a>
+      <a class="btn-link" href="https://github.com/harshkhamkar26/holdright/tree/main/docs/uml" target="_blank" rel="noreferrer">UML Suite ↗</a>
+      <a class="btn-link primary" href="https://github.com/harshkhamkar26/holdright" target="_blank" rel="noreferrer">GitHub Repo ↗</a>
+    </div>
+  </header>
+
+  <div class="banner">
+    <strong>Honest Research Disclaimer:</strong> All live simulations run on <strong>synthetic scenarios</strong> (not real Indian UPI data, no PII, not connected to live banks/NPCI/I4C). <strong>Does not claim RBI compliance.</strong> Honest failures are published alongside wins.
+  </div>
+
+  <section class="controls">
+    <div>
+      <label for="familySel">Scenario Family (7 synthetic cases)</label>
+      <select id="familySel"></select>
+    </div>
+    <div>
+      <label for="lagRange">Complaint Arrival Lag: <span id="lagVal" style="color:var(--lime)">30</span> min</label>
+      <input id="lagRange" type="range" min="0" max="1440" step="5" value="30" />
+      <div class="presets">
+        <button class="preset" data-lag="1">1m</button>
+        <button class="preset" data-lag="5">5m</button>
+        <button class="preset active" data-lag="30">30m</button>
+        <button class="preset" data-lag="120">2h</button>
+        <button class="preset" data-lag="1440">24h</button>
+      </div>
+    </div>
+    <div>
+      <label for="policySel">Active Policy</label>
+      <select id="policySel"></select>
+    </div>
+    <div>
+      <label>Customer Evidence Toggle</label>
+      <div class="check-row">
+        <input id="replyChk" type="checkbox" checked />
+        <span>Include verified merchant reply (Day 1)</span>
+      </div>
+    </div>
+  </section>
+
+  <div id="caseDesc" class="note" style="margin-top:12px"></div>
+  <div id="loading" class="loading" style="display:none">Running live Python replay & multi-rule tracing...</div>
+
+  <section class="kpis">
+    <div class="kpi"><div class="k">Seed Amount</div><div class="v" id="kSeed">—</div><div class="hint" id="kCaseId">—</div></div>
+    <div class="kpi"><div class="k">Stolen Intercepted</div><div class="v" style="color:var(--lime)" id="kInt">—</div><div class="hint">Weighted share kept held</div></div>
+    <div class="kpi"><div class="k">Innocent ₹-Days Held</div><div class="v" style="color:var(--blue)" id="kInn">—</div><div class="hint">Lower is fairer</div></div>
+    <div class="kpi"><div class="k">Wrong Holds</div><div class="v" style="color:var(--coral)" id="kWrong">—</div><div class="hint">Clean accounts touched</div></div>
+    <div class="kpi"><div class="k">Audit Chain (SHA-256)</div><div class="v" style="color:var(--lime)" id="kAudit">—</div><div class="hint" id="kAuditN">—</div></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="trail">1. Money Trail & Disagreement Band</button>
+    <button class="tab" data-tab="holds">2. Hold History & Reasons</button>
+    <button class="tab" data-tab="compare">3. Live Policy vs 5 Baselines</button>
+    <button class="tab" data-tab="benchmarks">4. RBI Timeline & Real Benchmarks</button>
+  </nav>
+
+  <div id="tab-trail" class="panel active">
+    <h2>Directed Money Trail (Exact Minor-Unit Conservation)</h2>
+    <p class="note">FIFO (Clayton's Case), Proportional (Haircut), and LIFO run in lockstep over settled events strictly up to <code>visible_time</code>. Try <code>hold_gaming_2027</code> to watch the consensus floor collapse to ₹0.</p>
+    <div class="graph-box" id="graphBox"></div>
+    <div id="consBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+    <table>
+      <thead><tr><th>Account</th><th>Type</th><th class="num">Balance (₹)</th><th class="num">FIFO (₹)</th><th class="num">Prop (₹)</th><th class="num">LIFO (₹)</th><th class="num">Floor (₹)</th><th class="num">Band (₹)</th></tr></thead>
+      <tbody id="nodesBody"></tbody>
+    </table>
+    <div class="bar-card" style="margin-top:16px">
+      <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">DISAGREEMENT BAND COMPARISON PER ACCOUNT (FLOOR vs CEILING)</div>
+      <div id="bandBars"></div>
+    </div>
+  </div>
+
+  <div id="tab-holds" class="panel">
+    <h2>Append-Only Hash-Chained Hold History</h2>
+    <p class="note">Every hold placement, resize, release, and no-op records deterministic reason codes and a SHA-256 link to the preceding entry.</p>
+    <table>
+      <thead><tr><th>ID</th><th>Account</th><th>Action</th><th class="num">Prev (₹)</th><th class="num">New (₹)</th><th>Reason Code</th><th>Detail</th><th>Hash</th></tr></thead>
+      <tbody id="holdsBody"></tbody>
+    </table>
+  </div>
+
+  <div id="tab-compare" class="panel">
+    <h2>Live Comparison vs 5 Baselines</h2>
+    <p class="note">Evaluated inside the exact same replay loop with real debit-hold blocking. <code>oracle_hindsight</code> reads held-out labels (unreachable upper bound).</p>
+    <table>
+      <thead><tr><th>Policy</th><th class="num">Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Latency (m)</th><th class="num">Resizes</th><th class="num">Escalations</th></tr></thead>
+      <tbody id="compBody"></tbody>
+    </table>
+    <div class="grid2">
+      <div class="bar-card">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">STOLEN MONEY INTERCEPTED (%) — HIGHER IS BETTER</div>
+        <div id="compIntBars"></div>
+      </div>
+      <div class="bar-card">
+        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">INNOCENT ₹-DAYS HELD — LOWER IS BETTER</div>
+        <div id="compInnBars"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-benchmarks" class="panel">
+    <h2>Simulated Case Workflow (RBI/2026-27/311 Excerpts)</h2>
+    <p class="note">Effective 1 Jul 2027. Includes configurable <code>lea_timer_anchor</code> (<code>police_reference</code> vs <code>hold_date</code>) and inserted para <code>50(1A)</code> 5-year retention. Does not claim compliance.</p>
+    <div class="kpis" id="wfCards"></div>
+
+    <h3>Sealed-Test ML Results — IBM AML HI-Small (2022-09-09..10, 845,157 rows, 0.1129% pos)</h3>
+    <table>
+      <thead><tr><th>Model</th><th class="num">Val PR-AUC</th><th class="num">Sealed Test PR-AUC</th><th class="num">ROC-AUC</th><th class="num">Brier</th><th class="num">ECE</th><th class="num">Recall @ 0.5%</th></tr></thead>
+      <tbody id="mlBody"></tbody>
+    </table>
+
+    <h3>Phase 4 — 42-Case Mixed Workload Benchmark (lag = 30m, Analyst Cap = 15/day)</h3>
+    <table>
+      <thead><tr><th>Policy</th><th class="num">Weighted Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Escalations</th><th class="num">Queue Expiry %</th></tr></thead>
+      <tbody id="p4Body"></tbody>
+    </table>
+  </div>
+
+  <footer>
+    Built by <a href="https://github.com/harshkhamkar26">Harsh Khamkar</a> · MIT Code · IBM AML HI-Small (CDLA-Sharing-1.0) & AMLSim (Apache-2.0) kept locally & excluded from Git · Zero PII
+  </footer>
+</div>
+
+<script>
+const API = "/api";
+const fmt = (n, d = 2) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const SCENARIOS = [
+  ["classic_layering", "classic_layering — Victim → M1 → M2 → Off-ramp"],
+  ["split_smurfing", "split_smurfing — Fan-out into 5 sub-threshold mules"],
+  ["delayed_hold_and_mix", "delayed_hold_and_mix — Clean salary mixes before forward"],
+  ["extra_hops_cycle", "extra_hops_cycle — Circular M1→M2→M3→M1 layering"],
+  ["innocent_merchant", "innocent_merchant — Clean shop (₹2.34L) receives ₹4K"],
+  ["hold_gaming_2027", "hold_gaming_2027 — 50/50 mix collapses floor to ₹0"],
+  ["deepfake_app_fast_drain", "deepfake_app_fast_drain — 55s drain to opaque VASP"],
+];
+const POLICIES = [
+  "holdright_cost_init",
+  "holdright_start_low",
+  "full_freeze",
+  "onetime_fifo",
+  "onetime_prop",
+  "onetime_ceiling",
+  "oracle_hindsight",
+];
+
+const familySel = document.getElementById("familySel");
+const policySel = document.getElementById("policySel");
+const lagRange = document.getElementById("lagRange");
+const lagVal = document.getElementById("lagVal");
+const replyChk = document.getElementById("replyChk");
+
+SCENARIOS.forEach(([v, lbl]) => {
+  const o = new Option(lbl, v);
+  if (v === "hold_gaming_2027") o.selected = true;
+  familySel.add(o);
+});
+POLICIES.forEach((v) => policySel.add(new Option(v, v)));
+
+document.querySelectorAll(".tab").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.querySelectorAll(".preset").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    lagRange.value = btn.dataset.lag;
+    lagVal.textContent = btn.dataset.lag;
+    document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b === btn));
+    refresh();
+  });
+});
+
+let timer;
+const schedule = () => {
+  lagVal.textContent = lagRange.value;
+  document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.lag === lagRange.value));
+  clearTimeout(timer);
+  timer = setTimeout(refresh, 160);
+};
+familySel.addEventListener("change", refresh);
+policySel.addEventListener("change", refresh);
+replyChk.addEventListener("change", refresh);
+lagRange.addEventListener("input", schedule);
+
+function renderGraph(nodes, edges) {
+  const layers = {};
+  const inDeg = {};
+  nodes.forEach((n) => { inDeg[n.account_id] = 0; layers[n.account_id] = 0; });
+  edges.forEach((e) => { inDeg[e.to_account] = (inDeg[e.to_account] || 0) + 1; });
+  for (let i = 0; i < nodes.length; i++) {
+    edges.forEach((e) => {
+      if (layers[e.to_account] <= layers[e.from_account] && layers[e.from_account] < 4) {
+        layers[e.to_account] = layers[e.from_account] + 1;
+      }
+    });
+  }
+  const byLayer = {};
+  nodes.forEach((n) => {
+    const l = layers[n.account_id] || 0;
+    (byLayer[l] = byLayer[l] || []).push(n);
+  });
+  const layerKeys = Object.keys(byLayer).map(Number).sort((a, b) => a - b);
+  const colW = 240, nodeW = 190, nodeH = 82, rowGap = 24;
+  const maxRows = Math.max(...layerKeys.map((k) => byLayer[k].length));
+  const width = Math.max(760, layerKeys.length * colW + 40);
+  const height = Math.max(200, maxRows * (nodeH + rowGap) + 40);
+
+  const pos = {};
+  layerKeys.forEach((k, ci) => {
+    const list = byLayer[k];
+    const totalH = list.length * nodeH + (list.length - 1) * rowGap;
+    const startY = (height - totalH) / 2;
+    list.forEach((n, ri) => {
+      pos[n.account_id] = { x: 24 + ci * colW, y: startY + ri * (nodeH + rowGap) };
+    });
+  });
+
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${Math.min(width, 680)}px;display:block">`;
+  svg += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#85baff"/></marker><marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7657"/></marker></defs>`;
+
+  edges.forEach((e, idx) => {
+    const a = pos[e.from_account], b = pos[e.to_account];
+    if (!a || !b) return;
+    const x1 = a.x + nodeW, y1 = a.y + nodeH / 2;
+    const x2 = b.x, y2 = b.y + nodeH / 2;
+    const back = b.x <= a.x;
+    const col = e.is_seed ? "#ff7657" : "#85baff";
+    const m = e.is_seed ? "url(#arrRed)" : "url(#arr)";
+    const mx = (x1 + x2) / 2;
+    const my = back ? Math.min(y1, y2) - 42 : (y1 + y2) / 2 - 6;
+    const d = back ? `M${a.x + nodeW/2},${a.y} Q${mx},${my - 20} ${b.x + nodeW/2},${b.y}` : `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
+    svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${e.is_seed ? 2.5 : 1.6}" opacity="0.88" marker-end="${m}"/>`;
+    const lx = back ? mx : mx;
+    const ly = back ? my - 8 : my - 2;
+    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="${col}">₹${fmt(e.amount_inr, 0)}</text>`;
+  });
+
+  nodes.forEach((n) => {
+    const p = pos[n.account_id];
+    const stroke = n.is_offramp ? "#ff7657" : (n.band_inr > 0 ? "#d7f36a" : "#3a4935");
+    const fill = n.is_offramp ? "#2b1916" : "#1c241a";
+    svg += `<g transform="translate(${p.x},${p.y})">`;
+    svg += `<rect width="${nodeW}" height="${nodeH}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
+    svg += `<text x="12" y="22" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#eef3e8">${esc(n.account_id)}</text>`;
+    svg += `<text x="12" y="38" font-family="ui-monospace,monospace" font-size="10" fill="#9ba895">${esc(n.archetype)}${n.is_offramp ? " [OFF]" : ""}</text>`;
+    svg += `<text x="12" y="56" font-family="ui-monospace,monospace" font-size="11" fill="#85baff">Bal: ₹${fmt(n.balance_inr, 0)}</text>`;
+    svg += `<text x="12" y="72" font-family="ui-monospace,monospace" font-size="10" fill="#d7f36a">F: ₹${fmt(n.floor_inr, 0)} | B: ₹${fmt(n.band_inr, 0)}</text>`;
+    svg += `</g>`;
+  });
+  svg += `</svg>`;
+  document.getElementById("graphBox").innerHTML = svg;
+}
+
+async function refresh() {
+  const family = familySel.value;
+  const lag = Number(lagRange.value);
+  const policy = policySel.value;
+  const reply = replyChk.checked;
+  document.getElementById("loading").style.display = "block";
+  try {
+    const [bRes, cRes] = await Promise.all([
+      fetch(`${API}/cases/${encodeURIComponent(family)}?lag_minutes=${lag}&policy_name=${encodeURIComponent(policy)}&include_customer_reply=${reply}`),
+      fetch(`${API}/simulate/compare`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ family, lag_minutes: lag, include_customer_reply: reply }),
+      }),
+    ]);
+    if (!bRes.ok || !cRes.ok) throw new Error("API error");
+    const bundle = await bRes.json();
+    const comp = await cRes.json();
+
+    document.getElementById("caseDesc").textContent = bundle.case.notes;
+    document.getElementById("kSeed").textContent = "₹" + fmt(bundle.case.seed_inr, 0);
+    document.getElementById("kCaseId").textContent = bundle.case.case_id;
+    document.getElementById("kInt").textContent = fmt(bundle.simulation.intercept_pct, 1) + "%";
+    document.getElementById("kInn").textContent = fmt(bundle.simulation.innocent_inr_days, 0);
+    document.getElementById("kWrong").textContent = bundle.simulation.wrong_hold_accounts;
+    document.getElementById("kAudit").textContent = bundle.audit_integrity.is_valid ? "VALID" : "BROKEN";
+    document.getElementById("kAuditN").textContent = `${bundle.audit_integrity.n_records} logged decisions`;
+
+    renderGraph(bundle.trail.nodes, bundle.trail.edges);
+
+    document.getElementById("consBadges").innerHTML = Object.entries(bundle.trail.conservation).map(([r, v]) =>
+      `<span class="pill ${v.is_exact ? "ok" : "warn"}">${esc(r)}: tracked ₹${fmt(v.tracked_inr, 2)} + offramp ₹${fmt(v.dissipated_inr, 2)} = ₹${fmt(v.seed_inr, 2)} ${v.is_exact ? "✓" : "DRIFT"}</span>`
+    ).join("");
+
+    document.getElementById("nodesBody").innerHTML = bundle.trail.nodes.map((n) => `
+      <tr>
+        <td><code>${esc(n.account_id)}</code></td>
+        <td><span class="pill ${n.is_offramp ? "warn" : "blue"}">${esc(n.archetype)}</span></td>
+        <td class="num">${fmt(n.balance_inr)}</td>
+        <td class="num">${fmt(n.fifo_inr)}</td>
+        <td class="num">${fmt(n.prop_inr)}</td>
+        <td class="num">${fmt(n.lifo_inr)}</td>
+        <td class="num" style="color:var(--lime)">${fmt(n.floor_inr)}</td>
+        <td class="num" style="color:var(--coral)">${fmt(n.band_inr)}</td>
+      </tr>`).join("");
+
+    const maxCeil = Math.max(1, ...bundle.trail.nodes.map((n) => n.ceiling_inr));
+    document.getElementById("bandBars").innerHTML = bundle.trail.nodes.map((n) => {
+      const fPct = (100 * n.floor_inr) / maxCeil;
+      const bPct = (100 * n.band_inr) / maxCeil;
+      return `<div class="bar-row">
+        <div class="bar-head"><span>${esc(n.account_id)}</span><span>Floor ₹${fmt(n.floor_inr, 0)} · Band ₹${fmt(n.band_inr, 0)}</span></div>
+        <div class="bar-track" style="position:relative">
+          <div style="position:absolute;left:0;top:0;height:100%;width:${fPct}%;background:var(--lime)"></div>
+          <div style="position:absolute;left:${fPct}%;top:0;height:100%;width:${bPct}%;background:var(--coral)"></div>
+        </div>
+      </div>`;
+    }).join("");
+
+    document.getElementById("holdsBody").innerHTML = bundle.hold_history.length
+      ? bundle.hold_history.map((h) => `
+        <tr>
+          <td><code>${esc(h.decision_id)}</code></td>
+          <td><code>${esc(h.account_id)}</code></td>
+          <td><span class="pill blue">${esc(h.action)}</span></td>
+          <td class="num">${fmt(h.prev_hold_inr)}</td>
+          <td class="num">${fmt(h.new_hold_inr)}</td>
+          <td><code>${esc(h.reason_code)}</code></td>
+          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(h.reason_detail)}</td>
+          <td><code>${esc(h.entry_hash_short)}…</code></td>
+        </tr>`).join("")
+      : `<tr><td colspan="8" style="color:var(--muted)">No hold records emitted for this policy/scenario.</td></tr>`;
+
+    document.getElementById("compBody").innerHTML = comp.policies.map((p) => {
+      const hl = p.policy_name.startsWith("holdright") ? "style='background:#212b1d'" : "";
+      return `<tr ${hl}>
+        <td><code>${esc(p.policy_name)}</code></td>
+        <td class="num">${fmt(p.intercept_pct, 1)}%</td>
+        <td class="num">${fmt(p.innocent_inr_days, 0)}</td>
+        <td class="num">${p.wrong_hold_accounts}</td>
+        <td class="num">${p.decision_latency_min ?? "—"}</td>
+        <td class="num">${p.hold_changes}</td>
+        <td class="num">${p.escalations}</td>
+      </tr>`;
+    }).join("");
+
+    const maxInn = Math.max(1, ...comp.policies.map((p) => p.innocent_inr_days));
+    document.getElementById("compIntBars").innerHTML = comp.policies.map((p) => `
+      <div class="bar-row">
+        <div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.intercept_pct, 1)}%</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, p.intercept_pct)}%;background:${p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--blue)"}"></div></div>
+      </div>`).join("");
+    document.getElementById("compInnBars").innerHTML = comp.policies.map((p) => `
+      <div class="bar-row">
+        <div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.innocent_inr_days, 0)}</span></div>
+        <div class="bar-track"><div class="bar-fill" style="width:${(100 * p.innocent_inr_days) / maxInn}%;background:${p.policy_name === "full_freeze" ? "var(--coral)" : (p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--amber)")}"></div></div>
+      </div>`).join("");
+
+    const wf = bundle.workflow;
+    document.getElementById("wfCards").innerHTML = [
+      ["Status", wf.status, "Maker ≠ Approver"],
+      ["Approver Role", wf.approver_role, `${wf.maker_id} → ${wf.approver_id}`],
+      ["Customer Reply Due", (wf.customer_reply_due_at || "").slice(0, 10), "7 calendar days"],
+      ["LEA Wait / Auto-Lift", `${wf.lea_wait_days}d (lift d31)`, `anchor: ${wf.lea_timer_anchor}`],
+      ["Retain Until", (wf.retain_until || "").slice(0, 10), "5 yrs (para 50(1A))"],
+    ].map(([k, v, h]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v" style="font-size:17px">${esc(v)}</div><div class="hint">${esc(h)}</div></div>`).join("");
+  } finally {
+    document.getElementById("loading").style.display = "none";
+  }
+}
+
+async function loadBenchmarks() {
+  const res = await fetch(`${API}/benchmarks`);
+  if (!res.ok) return;
+  const data = await res.json();
+  const valMap = data.phase2_ml_val?.val_eval_metrics || {};
+  const testMap = data.phase7_final_test?.sealed_test_metrics || {};
+  const noDow = data.phase7_final_test?.sensitivity_no_day_of_week;
+  const mlEntries = Object.keys(testMap).map((k) => [k, valMap[k], testMap[k]]);
+  if (noDow) {
+    mlEntries.push(["lightgbm_no_day_of_week", noDow.val_eval_2022_09_08, noDow.sealed_test_2022_09_09_10]);
+  }
+  document.getElementById("mlBody").innerHTML = mlEntries.map(([name, vm, tm]) => `
+    <tr ${name === "lightgbm_no_day_of_week" ? "style='background:#212b1d'" : ""}>
+      <td><code>${esc(name)}</code></td>
+      <td class="num">${vm ? vm.pr_auc.toFixed(4) : "—"}</td>
+      <td class="num" style="color:var(--lime)">${tm.pr_auc.toFixed(4)}</td>
+      <td class="num">${tm.roc_auc.toFixed(4)}</td>
+      <td class="num">${tm.brier_score.toFixed(5)}</td>
+      <td class="num">${tm.ece_10bin.toFixed(5)}</td>
+      <td class="num">${(tm.at_review_capacity["0.50%"].recall_at_k * 100).toFixed(2)}%</td>
+    </tr>`).join("");
+
+  const p4 = data.phase4_policy_benchmark?.mixed_42_with_reply || {};
+  document.getElementById("p4Body").innerHTML = Object.entries(p4).map(([k, v]) => `
+    <tr ${k.startsWith("holdright") ? "style='background:#212b1d'" : ""}>
+      <td><code>${esc(k)}</code></td>
+      <td class="num">${fmt(v.weighted_intercept_pct, 2)}%</td>
+      <td class="num">${fmt(v.total_innocent_inr_days, 1)}</td>
+      <td class="num">${v.total_wrong_hold_accounts}</td>
+      <td class="num">${v.total_escalations}</td>
+      <td class="num">${fmt(v.queue_expiry_rate * 100, 1)}%</td>
+    </tr>`).join("");
+}
+
+refresh();
+loadBenchmarks();
+</script>
+</body>
+</html>
