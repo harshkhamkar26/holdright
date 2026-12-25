@@ -2,7 +2,7 @@
 
 > **An evidence-updating debit-hold system** — studying how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
-**Status:** Phase 5 Complete (RBI/2026-27/311 Excerpt-Mapped CaseWorkflow State Machine, Maker-Checker, Day-7/30/31 Timers, 5-Yr Retention) — awaiting Phase 6 approval  
+**Status:** Phase 6 Complete (FastAPI REST API + Streamlit Investigator Dashboard; 42/42 `pytest`) — awaiting Phase 7 (final evaluation report, career assets & GitHub profile update)  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
 **Disclaimer:** Research and engineering prototype built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or real-world Indian UPI performance.**
 
@@ -79,8 +79,23 @@ If it loses against a simpler baseline, we will report that honestly.
 | **3** | FIFO, LIFO, Proportional tracing engines with exact minor-unit conservation tests | **Done (25/25 pytest; 0 drift)** |
 | **4** | Hold-update policy + 5 baselines + analyst-capacity simulator + adversarial & 2027–2028 stress tests | **Done (31/31 pytest; honest report)** |
 | **5** | Case workflow mapped to RBI/2026-27/311 excerpts (effective 1 Jul 2027) | **Done (maker-checker, timers, para 50(1A))** |
-| **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | **Next** |
-| **7** | Final evaluation report, demo video script, technical article, honest resume bullets, interview Qs & GitHub profile README update | Planned |
+| **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | **Done (42/42 pytest)** |
+| **7** | Final evaluation report, demo video script, technical article, honest resume bullets, interview Qs & GitHub profile README update | **Next** |
+
+---
+
+## Quickstart (Local API & Dashboard)
+
+```powershell
+# 1. Run test suite (skip rawdata tests if datasets not downloaded)
+python -m pytest -m "not rawdata"
+
+# 2. Launch FastAPI backend (http://127.0.0.1:8000/docs)
+uvicorn holdright.api:app --app-dir src --reload --port 8000
+
+# 3. Launch Streamlit investigator dashboard (http://localhost:8501)
+streamlit run src/holdright/dashboard/app.py
+```
 
 ---
 
