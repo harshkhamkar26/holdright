@@ -1,0 +1,211 @@
+{
+  "note": "One-shot evaluation of frozen Phase 2 models on untouched Sep 9-10 sealed test set.",
+  "sealed_test_metrics": {
+    "rules_v1": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.031652168409333506,
+      "roc_auc": 0.8590525123356335,
+      "brier_score": 0.09643234447949284,
+      "ece_10bin": 0.27468429567932384,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 62.0,
+          "precision_at_k": 0.07337278106508875,
+          "recall_at_k": 0.0649895178197065
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 124.0,
+          "precision_at_k": 0.029342167534311406,
+          "recall_at_k": 0.129979035639413
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 125.0,
+          "precision_at_k": 0.014789398958826314,
+          "recall_at_k": 0.1310272536687631
+        }
+      }
+    },
+    "logreg_tabular": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.010997978862930647,
+      "roc_auc": 0.8850346308426005,
+      "brier_score": 0.0011200902507046773,
+      "ece_10bin": 0.0002025861357204743,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 7.0,
+          "precision_at_k": 0.008284023668639054,
+          "recall_at_k": 0.007337526205450734
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 85.0,
+          "precision_at_k": 0.020113582584003788,
+          "recall_at_k": 0.08909853249475891
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 142.0,
+          "precision_at_k": 0.01680075721722669,
+          "recall_at_k": 0.1488469601677149
+        }
+      }
+    },
+    "logreg_tabular_plus_graph": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.025437213280664832,
+      "roc_auc": 0.9557163925054827,
+      "brier_score": 0.0011838749695990925,
+      "ece_10bin": 0.0006833053408745703,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 14.0,
+          "precision_at_k": 0.016568047337278107,
+          "recall_at_k": 0.014675052410901468
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 105.0,
+          "precision_at_k": 0.024846190250828206,
+          "recall_at_k": 0.11006289308176101
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 210.0,
+          "precision_at_k": 0.024846190250828206,
+          "recall_at_k": 0.22012578616352202
+        }
+      }
+    },
+    "lightgbm_tabular": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.080196594436438,
+      "roc_auc": 0.92065012190638,
+      "brier_score": 0.0010830801479355394,
+      "ece_10bin": 0.00030279996520397325,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 137.0,
+          "precision_at_k": 0.1621301775147929,
+          "recall_at_k": 0.14360587002096437
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 318.0,
+          "precision_at_k": 0.07524846190250828,
+          "recall_at_k": 0.3333333333333333
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 410.0,
+          "precision_at_k": 0.048509228584950305,
+          "recall_at_k": 0.429769392033543
+        }
+      }
+    },
+    "lightgbm_tabular_plus_graph": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.4222449818204796,
+      "roc_auc": 0.9815231902788015,
+      "brier_score": 0.0008084557599413672,
+      "ece_10bin": 0.00016326095255000123,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 385.0,
+          "precision_at_k": 0.4556213017751479,
+          "recall_at_k": 0.40356394129979034
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 593.0,
+          "precision_at_k": 0.14032181732134405,
+          "recall_at_k": 0.6215932914046122
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 689.0,
+          "precision_at_k": 0.08151916706105064,
+          "recall_at_k": 0.7222222222222222
+        }
+      }
+    }
+  },
+  "sensitivity_no_day_of_week": {
+    "val_eval_2022_09_08": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.47469466918761216,
+      "roc_auc": 0.9835181646590938,
+      "brier_score": 0.0007630794851776767,
+      "ece_10bin": 0.00011729112085651253,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 250.0,
+          "precision_at_k": 0.5296610169491526,
+          "recall_at_k": 0.46382189239332094
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 348.0,
+          "precision_at_k": 0.14733276883996613,
+          "recall_at_k": 0.6456400742115028
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 394.0,
+          "precision_at_k": 0.0834038950042337,
+          "recall_at_k": 0.7309833024118738
+        }
+      }
+    },
+    "sealed_test_2022_09_09_10": {
+      "n_samples": 845157,
+      "n_positives": 954,
+      "prevalence": 0.0011287843560427234,
+      "pr_auc": 0.4298434654939219,
+      "roc_auc": 0.981469286460408,
+      "brier_score": 0.0008172491705152995,
+      "ece_10bin": 0.0003035566622778974,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 845.0,
+          "tp": 397.0,
+          "precision_at_k": 0.46982248520710057,
+          "recall_at_k": 0.4161425576519916
+        },
+        "0.50%": {
+          "alerts": 4226.0,
+          "tp": 607.0,
+          "precision_at_k": 0.14363464268812115,
+          "recall_at_k": 0.6362683438155137
+        },
+        "1.00%": {
+          "alerts": 8452.0,
+          "tp": 678.0,
+          "precision_at_k": 0.08021769995267393,
+          "recall_at_k": 0.710691823899371
+        }
+      }
+    },
+    "best_iteration": 230
+  }
+}

@@ -1,93 +1,62 @@
 # HoldRight
 
-> **An evidence-updating debit-hold system** — studying how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
+> **An evidence-updating debit-hold research prototype** — testing how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
-**Status:** Phase 6 Complete (FastAPI REST API + Streamlit Investigator Dashboard; 42/42 `pytest`) — awaiting Phase 7 (final evaluation report, career assets & GitHub profile update)  
+**Status:** `v1.0.0` — All 7 Phases Complete · `42/42 pytest` passing · Sealed Test Evaluated  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
-**Disclaimer:** Research and engineering prototype built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or real-world Indian UPI performance.**
+**Disclaimer:** Built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or live Indian UPI performance.**
 
 ---
 
-## Core Question
+## Core Question & Honest Verdict
 
-> Stolen money moves rapidly through mule accounts. A full-account freeze harms innocent customers, and a one-time traced hold can become stale as new evidence arrives.  
+> Stolen money moves rapidly through mule accounts. A full-account freeze blocks innocent savings, and a one-time traced hold goes stale as new evidence arrives.  
 > **How much should be held, for how long, and when should it be released?**
 
----
-
-## Why HoldRight? (Problem Evolution at a Glance)
-
-| Era | Core Problem | Dominant Approach | Gap / Next Failure Mode |
-|---|---|---|---|
-| **Earlier (Pre-2026)** | Blanket full-account freezes over a tiny disputed credit; siloed banks; static rule alerts with high false positives | Post-complaint manual freezes, static FIFO *or* proportional liens, detection-only scoring | Innocent salary/merchant accounts locked for weeks; one-time holds go stale when funds keep moving or new facts arrive |
-| **Present (HoldRight Hypothesis)** | Tracing rules (FIFO / LIFO / Proportional) disagree on commingled accounts; one-time holds ignore subsequent evidence | **Consensus floor + risk-priced disagreement band + event-driven hold resizing** (increase / reduce / release / escalate) with logged reasons and bounded timelines | **Unproven:** if mule accounts drain in minutes while evidence arrives in hours/days, starting low may let too much stolen money escape |
-| **Upcoming (2027–2028)** | Adversarial "hold-gaming" (splitting/timing below consensus floor), AI-automated mule swarms & deepfake APP scams, cross-rail laundering (UPI → wallets/CBDC/VASP), DPDP-era privacy & contestability of algorithmic holds | Planned stress-tests: adversarial policy-evasion agents, arrival-lag sweeps, finite analyst-capacity queues, immutable explainable audit logs & pseudonymous case views | Cross-institution shared telemetry and legally binding inter-bank tracing remain unsolved without institutional rails |
-
-See full analysis in [`docs/05_problem_evolution_and_roadmap.md`](docs/05_problem_evolution_and_roadmap.md).
+- **Starting low at the pure consensus floor (`α_init = 0`) failed on fast theft interception:** `-18.4pp` lower recovery (`43.4%` vs `61.8%`) and `0%` on the 2027–28 `hold_gaming_2027` adversary.
+- **Bayesian cost-odds HoldRight (`holdright_cost_init`) shifts the Pareto trade-off:** cuts innocent ₹-days **`20.6×` vs full freeze** (`19.1M` → `925k`), **`6.1×` vs one-time ceiling**, and **`30%` vs one-time proportional**, while dropping analyst alert expiry **`73.7%` → `3.3%`** (`-4.5pp` intercept trade-off).
+- **Sub-minute drains defeat *every* post-complaint hold:** on `deepfake_app_fast_drain` (`55s` to opaque VASP, `30m` lag), all policies intercept `≤ 10%`.
 
 ---
 
-## Honest Novelty Position
+## Key Measured Results (Real Outputs, Zero Synthetic Fluff)
 
-**Already built by others (not claimed as new):**
-- Mule-account detection (incl. RBIH's MuleHunter.AI)
-- FIFO, LIFO, Proportional, and LIBR tracing + static floor/ceiling rule comparison ([Mule-Matrix](https://github.com/dhruv-socials/Mule-Matrix))
-- Partial traced liens and proportional restitution ([anupaat](https://github.com/dhanushkonduru/anupaat))
-- Time-respecting traversal + min-cut / knapsack freeze targeting ([mulenet](https://github.com/shubhshubhani/mulenet))
-- Pre-settlement instant-payment interdiction under analyst capacity ([PixSim, arXiv:2609.30684](https://arxiv.org/abs/2609.30684))
+### 1. Causal Risk Scoring — IBM AML `HI-Small` Sealed Test (`Sep 9–10`, 845,157 rows, `0.1129%` pos)
+| Model | Val PR-AUC (`Sep 8`) | Sealed Test PR-AUC | ROC-AUC | Brier | ECE | Recall @ 0.5% |
+|---|---:|---:|---:|---:|---:|---:|
+| `rules_v1` | `0.0470` | `0.0317` | `0.8591` | `0.09643` | `0.27468` | `13.00%` |
+| `logreg_tabular` | `0.0112` | `0.0110` | `0.8850` | `0.00112` | `0.00020` | `8.91%` |
+| `logreg_tabular_plus_graph` | `0.0233` | `0.0254` | `0.9557` | `0.00118` | `0.00068` | `11.01%` |
+| `lightgbm_tabular` | `0.0588` | `0.0802` | `0.9207` | `0.00108` | `0.00030` | `33.33%` |
+| `lightgbm_tabular_plus_graph` | `0.4565` | `0.4222` | `0.9815` | `0.00081` | `0.00016` | `62.16%` |
+| **`lightgbm_no_day_of_week`** | **`0.4747`** | **`0.4298`** | `0.9815` | `0.00082` | `0.00030` | **`63.63%`** |
 
-**Narrow hypothesis being tested (not yet proven):**
-Does an **online, event-driven debit-hold lifecycle policy** (starting at the multi-rule consensus floor and pricing the disagreement band via calibrated risk score + asymmetric cost, then updating on each new event) outperform **one-time FIFO**, **one-time proportional**, **one-time conservative ceiling**, and **full freeze** under realistic arrival lag and fixed analyst capacity?
-
-If it loses against a simpler baseline, we will report that honestly.
-
----
-
-## Documentation & UML Index
-
-### Software Documentation
-- [`docs/01_srs.md`](docs/01_srs.md) — Software Requirements Specification (SRS)
-- [`docs/02_sdd.md`](docs/02_sdd.md) — Software Design Document (SDD) & ADRs
-- [`docs/03_rbi_mapping.md`](docs/03_rbi_mapping.md) — RBI 27 Nov 2026 (`RBI/2026-27/311`) SOP verification matrix *(pending official PDF check)*
-- [`docs/04_prior_work_and_licenses.md`](docs/04_prior_work_and_licenses.md) — Prior-work audit, licence matrix & clean-room rules
-- [`docs/05_problem_evolution_and_roadmap.md`](docs/05_problem_evolution_and_roadmap.md) — Past → Present → 2027–2028 threats & phased roadmap
-- [`docs/06_ml_model_card.md`](docs/06_ml_model_card.md) — Phase 2 causal ML model card, ablation table, failure log & caveats
-- [`docs/07_policy_eval_summary.md`](docs/07_policy_eval_summary.md) — Phase 4 honest benchmark (HoldRight vs 5 baselines, lag sweep & failures)
-- [`data/README.md`](data/README.md) — Dataset provenance, download instructions, licences & checksums
-
-### UML Diagrams (Mermaid — renders natively on GitHub)
-- [`docs/uml/README.md`](docs/uml/README.md) — Diagram index
-  - [Use Case Diagram](docs/uml/01_use_case.md)
-  - [Component & Architecture Diagram](docs/uml/02_component_architecture.md)
-  - [Class / Domain Model Diagram](docs/uml/03_class_domain_model.md)
-  - [Sequence Diagram — Event-to-Hold Update](docs/uml/04_sequence_event_hold.md)
-  - [State Machine — Hold & Case Lifecycle](docs/uml/05_state_hold_lifecycle.md)
-  - [Activity Diagram — Disagreement-Band Policy](docs/uml/06_activity_policy_decision.md)
-
-### Original Proposal
-- [`Project_02_financial_fraud_intelligence_system.md`](Project_02_financial_fraud_intelligence_system.md)
+### 2. Hold Policy Benchmark — 42-Case Mixed Workload (`lag = 30m`, Cap = `15/day`)
+| Policy | Intercept (%) | Innocent ₹-Days | Wrong Holds | Escalations | Expiry Rate |
+|---|---:|---:|---:|---:|---:|
+| `full_freeze` | `61.79%` | `19,102,471` | `6` | `114` | `73.7%` |
+| `onetime_ceiling` | `61.79%` | `5,666,221` | `6` | `114` | `73.7%` |
+| `onetime_prop` | `61.79%` | `1,316,538` | `6` | `114` | `73.7%` |
+| `holdright_start_low` | `43.36%` | `44,354` | `0` | `30` | `3.3%` |
+| **`holdright_cost_init`** | **`57.29%`** | **`925,355`** | `6` | **`30`** | **`3.3%`** |
+| `oracle_hindsight` *(unreachable)* | `61.25%` | `0` | `0` | `0` | `0.0%` |
 
 ---
 
-## Phase Roadmap
+## Problem Evolution (Earlier → HoldRight → 2027–2028)
 
-| Phase | Deliverable | Status |
+| Era | Core Problem | Approach / Defense |
 |---|---|---|
-| **0** | Repo setup, SRS/SDD, UML suite, prior-work & licence audit, dataset download & checksums | **Done** |
-| **1** | Event-time replay engine, anti-leakage tests, IBM AML loader & 7 scam/adversarial scenarios | **Done (16/16 pytest)** |
-| **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | **Done (19/19 pytest; Val PR-AUC 0.4565)** |
-| **3** | FIFO, LIFO, Proportional tracing engines with exact minor-unit conservation tests | **Done (25/25 pytest; 0 drift)** |
-| **4** | Hold-update policy + 5 baselines + analyst-capacity simulator + adversarial & 2027–2028 stress tests | **Done (31/31 pytest; honest report)** |
-| **5** | Case workflow mapped to RBI/2026-27/311 excerpts (effective 1 Jul 2027) | **Done (maker-checker, timers, para 50(1A))** |
-| **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | **Done (42/42 pytest)** |
-| **7** | Final evaluation report, demo video script, technical article, honest resume bullets, interview Qs & GitHub profile README update | **Next** |
+| **Earlier (Pre-2026)** | Blanket full-account freezes; siloed banks; static high-FP rules; stale one-time holds | Prior work: `MuleHunter.AI`, `Mule-Matrix`, `anupaat`, `mulenet`, `PixSim` |
+| **Present (`HoldRight`)** | Rule disagreement on commingled balances; post-hold evidence ignored | Consensus floor + Bayesian cost-odds disagreement band + hash-chained event-driven updates |
+| **Upcoming (2027–2028)** | Hold-gaming below floor, sub-minute AI mule swarms, cross-rail off-ramps (CBDC/VASP), deepfake APP scams, DPDP contestability | Stress-tested via `hold_gaming_2027`, `deepfake_app_fast_drain`, lag sweeps, pseudonymous IDs & logged reasons |
 
 ---
 
-## Quickstart (Local API & Dashboard)
+## Quickstart (Local API, Dashboard & Tests)
 
 ```powershell
-# 1. Run test suite (skip rawdata tests if datasets not downloaded)
+# 1. Run test suite (42/42 passing; skip rawdata tests if datasets not downloaded)
 python -m pytest -m "not rawdata"
 
 # 2. Launch FastAPI backend (http://127.0.0.1:8000/docs)
@@ -99,9 +68,17 @@ streamlit run src/holdright/dashboard/app.py
 
 ---
 
-## Data & Licences
+## Documentation, UML & Career Index
 
-Raw datasets are **not committed** to this repository (excluded via `.gitignore`).
-- Original source code & docs: **MIT License** ([`LICENSE`](LICENSE)).
-- **IBM AML-Data (`HI-Small`)**: **CDLA-Sharing-1.0** — synthetic virtual-world bank/AML data (NOT Indian UPI).
-- **IBM AMLSim sample (`20K_cycle200`)**: **Apache-2.0** — tiny synthetic fixture for fast tests/sanity checks.
+- **Engineering Docs:** [`01_srs.md`](docs/01_srs.md) · [`02_sdd.md`](docs/02_sdd.md) · [`03_rbi_mapping.md`](docs/03_rbi_mapping.md) · [`04_prior_work_and_licenses.md`](docs/04_prior_work_and_licenses.md) · [`05_problem_evolution_and_roadmap.md`](docs/05_problem_evolution_and_roadmap.md) · [`06_ml_model_card.md`](docs/06_ml_model_card.md) · [`07_policy_eval_summary.md`](docs/07_policy_eval_summary.md) · [`08_final_evaluation_report.md`](docs/08_final_evaluation_report.md)
+- **Mermaid UML Suite (6 diagrams):** [`docs/uml/README.md`](docs/uml/README.md) ([Use Case](docs/uml/01_use_case.md) · [Component](docs/uml/02_component_architecture.md) · [Class](docs/uml/03_class_domain_model.md) · [Sequence](docs/uml/04_sequence_event_hold.md) · [State](docs/uml/05_state_hold_lifecycle.md) · [Activity](docs/uml/06_activity_policy_decision.md))
+- **Career Deliverables:** [Demo Script](docs/career/demo_video_script.md) · [Article Draft](docs/career/technical_article.md) · [Resume Bullets](docs/career/resume_bullets.md) · [Mock Interview Q&A](docs/career/mock_interview_qa.md)
+- **Data Provenance & Licences:** [`data/README.md`](data/README.md) (raw data gitignored; SHA-256 hashes in [`data/checksums.sha256`](data/checksums.sha256))
+
+---
+
+## Licences & Credits
+- Original source code & docs: **MIT License** ([`LICENSE`](LICENSE))
+- IBM AML `HI-Small`: **CDLA-Sharing-1.0** (not redistributed here)
+- IBM `AMLSim 20K`: **Apache-2.0** (not redistributed here)
+- Zero code copied from unlicensed prior-work repos (`Mule-Matrix`, `mulenet`).
