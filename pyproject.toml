@@ -10,7 +10,11 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Harsh Khamkar" }]
-dependencies = []
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "pydantic>=2.0,<3.0",
+    "numpy>=1.26,<3.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
