@@ -65,3 +65,30 @@ def test_benchmarks_and_404_handling() -> None:
     assert r404.status_code == 404
     r400 = client.get("/cases/classic_layering?policy_name=unknown_pol")
     assert r400.status_code == 400
+
+
+def test_tamper_demo_workflow_sim_and_artifacts_endpoints() -> None:
+    rt = client.post("/audit/tamper-demo", json={"family": "hold_gaming_2027", "tamper_index": 0})
+    assert rt.status_code == 200
+    tb = rt.json()
+    assert tb["before_tamper"]["is_valid"] is True
+    assert tb["after_tamper"]["is_valid"] is False
+    assert tb["after_tamper"]["first_broken_index"] == 0
+
+    rw = client.post(
+        "/workflow/simulate",
+        json={"scenario": "no_reply_day31_lift", "lea_timer_anchor": "police_reference", "try_self_approve": True},
+    )
+    assert rw.status_code == 200
+    wb = rw.json()
+    assert wb["self_approve_blocked"] is not None
+    assert wb["final_status"] == "RELEASED"
+    assert wb["final_hold_inr"] == 0.0
+
+    ra = client.get("/artifacts")
+    assert ra.status_code == 200
+    assert len(ra.json()["artifacts"]) >= 14
+
+    rd = client.get("/artifacts/uml_05_state")
+    assert rd.status_code == 200
+    assert "stateDiagram-v2" in rd.json()["mermaid"]

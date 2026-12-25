@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HoldRight — Interactive Evidence-Updating Debit-Hold Demo</title>
-  <meta name="description" content="Public interactive demo of HoldRight: causal event-time replay, FIFO/LIFO/Proportional taint tracing, Bayesian cost-weighted hold sizing, SHA-256 hash-chained audit logs, and honest benchmarks." />
+  <title>HoldRight — Full Product, Interactive Workbench, ML Lab, RBI Workflow & UML</title>
+  <meta name="description" content="Complete HoldRight v1.0.0 product: interactive debit-hold workbench, live SHA-256 tamper demo, RBI/2026-27/311 workflow simulator, IBM AML HI-Small ML lab, policy benchmarks, SRS/SDD docs, and 6 Mermaid UML diagrams." />
   <style>
     :root {
-      --bg: #111510;
-      --bg-elev: #171c15;
-      --card: #1b2219;
-      --card-2: #222a20;
-      --border: #2f3b2b;
+      --bg: #10140f;
+      --bg-elev: #161c14;
+      --card: #1a2118;
+      --card-2: #222b1f;
+      --border: #2e3b2a;
       --text: #eef3e8;
-      --muted: #9ba895;
+      --muted: #9aa794;
       --lime: #d7f36a;
       --blue: #85baff;
       --coral: #ff7657;
@@ -23,241 +23,460 @@
     }
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: var(--sans);
-      background: radial-gradient(circle at 12% 0%, #1d2619 0%, var(--bg) 42%), var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      margin: 0; font-family: var(--sans); color: var(--text); line-height: 1.5;
+      background: radial-gradient(circle at 15% 0%, #1e281a 0%, var(--bg) 42%), var(--bg);
     }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .wrap { max-width: 1220px; margin: 0 auto; padding: 24px 20px 64px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 20px;
+    code { font-family: var(--mono); font-size: 0.92em; background: #232c20; padding: 1px 5px; border-radius: 5px; color: var(--lime); }
+
+    /* Sticky Top Nav */
+    .topnav {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(16, 20, 15, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 14px var(--lime); }
-    h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
-    .sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
-    .hdr-links { display: flex; flex-wrap: wrap; gap: 8px; }
-    .btn-link {
-      font-family: var(--mono); font-size: 12px; padding: 8px 12px; border-radius: 8px;
-      border: 1px solid var(--border); background: var(--card); color: var(--text);
+    .topnav-in {
+      max-width: 1260px; margin: 0 auto; padding: 12px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .btn-link.primary { background: var(--lime); color: #121611; border-color: var(--lime); font-weight: 700; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.3px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 12px var(--lime); }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ntab {
+      font-family: var(--mono); font-size: 11.5px; padding: 7px 11px; border-radius: 8px;
+      background: transparent; border: 1px solid transparent; color: var(--muted); cursor: pointer;
+    }
+    .ntab:hover { color: var(--text); background: var(--card); border-color: var(--border); }
+    .ntab.active { background: var(--lime); color: #121611; font-weight: 700; border-color: var(--lime); }
+    .hdr-cta { font-family: var(--mono); font-size: 11.5px; padding: 7px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); }
+
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 20px 20px 68px; }
     .banner {
-      margin: 18px 0; padding: 12px 16px; border-radius: 10px; font-size: 13px;
+      margin-bottom: 18px; padding: 11px 15px; border-radius: 10px; font-size: 12.5px;
       border: 1px solid #594420; background: #261e12; color: #f6d58e;
     }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #1a2318 0%, #151c20 100%);
+      border: 1px solid var(--border); border-radius: 18px; padding: 30px 28px;
+      display: grid; gap: 22px; grid-template-columns: 1.35fr 1fr; align-items: center;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono);
+      font-size: 11px; padding: 4px 10px; border-radius: 999px;
+      background: #232d1f; border: 1px solid #415238; color: var(--lime);
+    }
+    .hero h1 { margin: 12px 0 8px; font-size: 38px; line-height: 1.1; letter-spacing: -1px; }
+    .hero p { margin: 0 0 16px; color: #c3cebd; font-size: 15px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 10px 15px;
+      border-radius: 9px; border: 1px solid var(--border); background: var(--card-2); color: var(--text); cursor: pointer;
+    }
+    .btn.primary { background: var(--lime); color: #121611; border-color: var(--lime); }
+    .btn.blue { background: var(--blue); color: #0e141c; border-color: var(--blue); }
+    .btn.coral { background: #361e19; color: var(--coral); border-color: #70392c; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { margin: 0 0 8px; font-size: 18px; }
+    .card h3 { margin: 16px 0 8px; font-size: 14.5px; color: var(--blue); }
+    .note { color: var(--muted); font-size: 13px; margin: 0 0 12px; }
+    .kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); margin: 14px 0; }
+    .kpi { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .k { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    .kpi .v { font-family: var(--mono); font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .h { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); }
+    .grid3 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+    .phase-box {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .phase-box .pnum { font-family: var(--mono); font-size: 11px; color: var(--lime); }
+    .phase-box .ptitle { font-weight: 700; font-size: 14px; margin: 3px 0; }
+    .phase-box .pdesc { font-size: 12.5px; color: var(--muted); }
+
     .controls {
       background: var(--card); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px; display: grid; gap: 14px;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      align-items: end;
+      padding: 15px; display: grid; gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); align-items: end; margin-bottom: 14px;
     }
-    label { display: block; font-family: var(--mono); font-size: 11px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.8px; }
+    label { display: block; font-family: var(--mono); font-size: 10.5px; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.7px; }
     select, input[type="range"] { width: 100%; }
-    select {
-      background: var(--bg-elev); color: var(--text); border: 1px solid var(--border);
-      padding: 9px 10px; border-radius: 8px; font-size: 14px;
-    }
-    .presets { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    select { background: var(--bg-elev); color: var(--text); border: 1px solid var(--border); padding: 9px 10px; border-radius: 8px; font-size: 13.5px; }
+    .presets { display: flex; gap: 5px; margin-top: 6px; flex-wrap: wrap; }
     .preset {
-      font-family: var(--mono); font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      font-family: var(--mono); font-size: 10.5px; padding: 3px 7px; border-radius: 6px;
       background: var(--card-2); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
     }
     .preset.active, .preset:hover { color: #121611; background: var(--lime); border-color: var(--lime); }
-    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text); padding: 8px 0; }
-    .kpis {
-      display: grid; gap: 12px; margin: 18px 0;
-      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
-    }
-    .kpi {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
-    }
-    .kpi .k { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
-    .kpi .v { font-family: var(--mono); font-size: 24px; font-weight: 700; margin-top: 4px; }
-    .kpi .hint { font-size: 12px; color: var(--muted); margin-top: 2px; }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 14px; }
-    .tab {
-      font-family: var(--mono); font-size: 12px; padding: 9px 14px; border-radius: 9px;
-      background: var(--card); border: 1px solid var(--border); color: var(--muted); cursor: pointer;
-    }
-    .tab.active { background: var(--blue); color: #0e141c; border-color: var(--blue); font-weight: 700; }
-    .panel {
-      display: none; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px;
-    }
-    .panel.active { display: block; }
-    h2 { margin: 0 0 8px; font-size: 18px; }
-    h3 { margin: 20px 0 8px; font-size: 15px; color: var(--blue); }
-    .note { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
-    .graph-box {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px; overflow-x: auto; margin-bottom: 16px;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; overflow-x: auto; display: block; }
-    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; background: var(--bg-elev); }
+    .check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 8px 0; }
+
+    .graph-box { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 12px; overflow-x: auto; margin-bottom: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; overflow-x: auto; display: block; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { font-family: var(--mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; background: var(--bg-elev); }
     td.num, th.num { text-align: right; font-family: var(--mono); }
-    .pill {
-      display: inline-block; font-family: var(--mono); font-size: 11px; padding: 2px 7px;
-      border-radius: 999px; background: var(--card-2); border: 1px solid var(--border);
-    }
+    .pill { display: inline-block; font-family: var(--mono); font-size: 10.5px; padding: 2px 7px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--border); }
     .pill.ok { color: var(--lime); border-color: #465b2b; }
     .pill.warn { color: var(--coral); border-color: #6b3428; }
     .pill.blue { color: var(--blue); border-color: #2f4b6e; }
-    .grid2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 16px; }
-    .bar-card { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
-    .bar-row { margin: 9px 0; }
-    .bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 12px; margin-bottom: 4px; }
-    .bar-track { height: 10px; background: #263024; border-radius: 999px; overflow: hidden; }
+
+    .bar-row { margin: 8px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; margin-bottom: 3px; }
+    .bar-track { height: 10px; background: #263024; border-radius: 999px; overflow: hidden; position: relative; }
     .bar-fill { height: 100%; border-radius: 999px; }
-    .loading { font-family: var(--mono); color: var(--lime); font-size: 13px; padding: 10px 0; }
-    footer { margin-top: 28px; color: var(--muted); font-size: 12px; text-align: center; }
-    @media (max-width: 640px) { h1 { font-size: 22px; } }
+
+    .callout { padding: 12px 15px; border-radius: 10px; font-size: 13px; margin: 12px 0; border-left: 3px solid var(--lime); background: #1d261a; }
+    .callout.warn { border-left-color: var(--coral); background: #261b18; }
+    .callout.blue { border-left-color: var(--blue); background: #17202b; }
+
+    /* Docs / UML split layout */
+    .docs-layout { display: grid; gap: 16px; grid-template-columns: 280px 1fr; align-items: start; }
+    @media (max-width: 860px) { .docs-layout { grid-template-columns: 1fr; } }
+    .doc-list { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; max-height: 78vh; overflow-y: auto; }
+    .doc-grp { font-family: var(--mono); font-size: 10.5px; color: var(--lime); text-transform: uppercase; letter-spacing: 0.8px; margin: 12px 6px 6px; }
+    .doc-item {
+      display: block; width: 100%; text-align: left; padding: 8px 10px; margin: 2px 0;
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      border-radius: 8px; font-size: 12.5px; cursor: pointer;
+    }
+    .doc-item:hover { background: var(--card-2); color: var(--text); }
+    .doc-item.active { background: #212c1d; color: var(--lime); border-color: #415238; font-weight: 600; }
+    .doc-viewer { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; min-height: 460px; overflow-x: auto; }
+    .doc-viewer pre {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; overflow-x: auto; font-family: var(--mono); font-size: 12px; color: #dbe5d5; white-space: pre-wrap;
+    }
+    .mermaid-box { background: #f8faf6; color: #111; border-radius: 12px; padding: 16px; margin-bottom: 16px; overflow-x: auto; }
+    .loading { font-family: var(--mono); color: var(--lime); font-size: 12.5px; padding: 6px 0; }
+    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; text-align: center; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="brand">
-      <div class="dot"></div>
-      <div>
-        <h1>HoldRight</h1>
-        <div class="sub">Evidence-updating debit-hold system · Live Python FastAPI on Vercel</div>
-      </div>
-    </div>
-    <div class="hdr-links">
-      <a class="btn-link" href="/api/docs" target="_blank" rel="noreferrer">API Docs ↗</a>
-      <a class="btn-link" href="https://github.com/harshkhamkar26/holdright/blob/main/docs/08_final_evaluation_report.md" target="_blank" rel="noreferrer">Eval Report ↗</a>
-      <a class="btn-link" href="https://github.com/harshkhamkar26/holdright/tree/main/docs/uml" target="_blank" rel="noreferrer">UML Suite ↗</a>
-      <a class="btn-link primary" href="https://github.com/harshkhamkar26/holdright" target="_blank" rel="noreferrer">GitHub Repo ↗</a>
-    </div>
-  </header>
 
+<nav class="topnav">
+  <div class="topnav-in">
+    <div class="brand"><div class="dot"></div><span>HoldRight</span><span class="pill ok">v1.0.0</span></div>
+    <div class="nav-tabs">
+      <button class="ntab active" data-view="overview">Overview</button>
+      <button class="ntab" data-view="workbench">Live Workbench</button>
+      <button class="ntab" data-view="policy">Policy Lab</button>
+      <button class="ntab" data-view="ml">ML &amp; Data Lab</button>
+      <button class="ntab" data-view="workflow">RBI Workflow Sim</button>
+      <button class="ntab" data-view="docs">Docs, UML &amp; Career</button>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <a class="hdr-cta" href="/api/docs" target="_blank" rel="noreferrer">API Docs ↗</a>
+      <a class="hdr-cta" href="https://github.com/harshkhamkar26/holdright" target="_blank" rel="noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
   <div class="banner">
-    <strong>Honest Research Disclaimer:</strong> All live simulations run on <strong>synthetic scenarios</strong> (not real Indian UPI data, no PII, not connected to live banks/NPCI/I4C). <strong>Does not claim RBI compliance.</strong> Honest failures are published alongside wins.
+    <strong>Honest Research Prototype:</strong> Built exclusively on <strong>synthetic data</strong> (IBM AML <code>HI-Small</code> under CDLA-Sharing-1.0, <code>AMLSim 20K</code> under Apache-2.0, and 7 separately labelled INR scenario families). Not connected to live banks, NPCI, I4C, or CFCFRMS. <strong>Zero PII. Does not claim RBI compliance.</strong>
   </div>
 
-  <section class="controls">
-    <div>
-      <label for="familySel">Scenario Family (7 synthetic cases)</label>
-      <select id="familySel"></select>
-    </div>
-    <div>
-      <label for="lagRange">Complaint Arrival Lag: <span id="lagVal" style="color:var(--lime)">30</span> min</label>
-      <input id="lagRange" type="range" min="0" max="1440" step="5" value="30" />
-      <div class="presets">
-        <button class="preset" data-lag="1">1m</button>
-        <button class="preset" data-lag="5">5m</button>
-        <button class="preset active" data-lag="30">30m</button>
-        <button class="preset" data-lag="120">2h</button>
-        <button class="preset" data-lag="1440">24h</button>
+  <!-- ==================== 1. OVERVIEW ==================== -->
+  <section id="view-overview" class="view active">
+    <div class="hero">
+      <div>
+        <span class="badge">● COMPLETE 7-PHASE PRODUCT · 42/42 PYTEST · LIVE FASTAPI</span>
+        <h1>How much should be held, for how long, and when should it be released?</h1>
+        <p>Stolen money moves through mule accounts in seconds. A full freeze locks innocent savings; a one-time traced hold goes stale as new evidence arrives. HoldRight tests <strong>online, evidence-updating debit-hold sizing</strong> — and publishes <strong>every win and every failure honestly</strong>.</p>
+        <div class="btn-row">
+          <button class="btn primary" data-go="workbench">Open Live Workbench →</button>
+          <button class="btn blue" data-go="workflow">Try RBI Workflow Sim</button>
+          <button class="btn" data-go="docs">Browse SRS, SDD &amp; 6 UMLs</button>
+        </div>
+      </div>
+      <div class="kpis" style="grid-template-columns:1fr 1fr;margin:0">
+        <div class="kpi"><div class="k">Sealed Test PR-AUC</div><div class="v" style="color:var(--lime)">0.4298</div><div class="h">LightGBM w/o day_of_week</div></div>
+        <div class="kpi"><div class="k">vs Full Freeze Harm</div><div class="v" style="color:var(--blue)">20.6×</div><div class="h">Fewer innocent ₹-days</div></div>
+        <div class="kpi"><div class="k">Alert Queue Expiry</div><div class="v" style="color:var(--coral)">3.3%</div><div class="h">vs 73.7% static baselines</div></div>
+        <div class="kpi"><div class="k">Conservation Drift</div><div class="v" style="color:var(--lime)">₹0.00</div><div class="h">100 fuzz trials × 3 rules</div></div>
       </div>
     </div>
-    <div>
-      <label for="policySel">Active Policy</label>
-      <select id="policySel"></select>
+
+    <div class="card" style="margin-top:16px">
+      <h2>Problem Evolution: Earlier → HoldRight → Next 1–2 Years (2027–2028)</h2>
+      <p class="note">Full analysis in <code>docs/05_problem_evolution_and_roadmap.md</code> (browse in Docs tab).</p>
+      <table>
+        <thead><tr><th>Era</th><th>Core Problem</th><th>Dominant Approach</th><th>Remaining Gap / Threat</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="pill">Earlier (Pre-2026)</span></td>
+            <td>Blanket full-account freezes lock innocent cash (₹2L frozen over ₹4K); siloed banks; static high-FP alerts</td>
+            <td>MuleHunter.AI detection, static FIFO / proportional / LIBR tracing (<code>Mule-Matrix</code>, <code>anupaat</code>), min-cut (<code>mulenet</code>), <code>PixSim</code></td>
+            <td>Static one-time holds go stale when funds split, reverse, or innocent proof arrives</td>
+          </tr>
+          <tr style="background:#202a1d">
+            <td><span class="pill ok">Present (HoldRight)</span></td>
+            <td>FIFO, LIFO &amp; Proportional disagree on commingled balances; analyst teams face fixed shift capacity</td>
+            <td>Consensus floor + Bayesian cost-odds disagreement band + event-driven resizing + SHA-256 hash-chained reasons</td>
+            <td><strong>Honest finding:</strong> pure start-low drops 18.4pp intercept; sub-minute drains beat all post-complaint holds</td>
+          </tr>
+          <tr>
+            <td><span class="pill warn">Upcoming (2027–28)</span></td>
+            <td>Hold-gaming below floor, sub-minute AI mule swarms, cross-rail UPI → CBDC/VASP, deepfake APP scams, DPDP contestability</td>
+            <td>Stress-tested via <code>hold_gaming_2027</code>, <code>deepfake_app_fast_drain</code>, lag sweeps, pseudonymous IDs &amp; audit logs</td>
+            <td>Requires pre-settlement velocity brakes + cross-institution rails</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div>
-      <label>Customer Evidence Toggle</label>
-      <div class="check-row">
-        <input id="replyChk" type="checkbox" checked />
-        <span>Include verified merchant reply (Day 1)</span>
+
+    <div class="card">
+      <h2>All 7 Phases Built in This Repository</h2>
+      <div class="grid3">
+        <div class="phase-box"><div class="pnum">PHASE 0 · v0.0</div><div class="ptitle">Prior-Work, SRS/SDD &amp; Data</div><div class="pdesc">Audited <code>Mule-Matrix</code>, <code>anupaat</code>, <code>mulenet</code>, <code>PixSim</code> &amp; licences. Downloaded IBM AML <code>HI-Small</code> + <code>AMLSim 20K</code> (SHA-256 tracked, gitignored).</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 1 · v0.1.0</div><div class="ptitle">Causal Event-Time Replay</div><div class="pdesc">Exact minor-unit domain models, label separation, <code>47.6%</code> out-of-order sort, and 7 INR scam/2027–28 scenario families.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 2 · v0.2.0</div><div class="ptitle">Causal ML Risk Scoring</div><div class="pdesc">9 tabular + 11 rolling causal graph features. <code>rules-v1</code> → LogReg → LightGBM + Platt calibration on strict temporal splits.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 3 · v0.3.0</div><div class="ptitle">Exact Multi-Rule Tracing</div><div class="pdesc">FIFO, LIFO &amp; Proportional lockstep engines with delayed complaint activation and ₹0.00 conservation drift.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 4 · v0.4.0</div><div class="ptitle">Hold Policy &amp; Benchmarks</div><div class="pdesc">Bayesian cost-odds policy vs 5 baselines, SHA-256 <code>AuditLog</code>, analyst queue, 42-case workload &amp; 1m–24h lag sweep.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 5 · v0.5.0</div><div class="ptitle">RBI/2026-27/311 Workflow</div><div class="pdesc">Maker-checker auth, day-7/30/31 timers, configurable <code>lea_timer_anchor</code>, 30d grievance SLA, 5-yr para <code>50(1A)</code> retention.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 6 · v0.6.0</div><div class="ptitle">FastAPI + Streamlit + Web</div><div class="pdesc">Shared Python service powering local Streamlit app, Swagger API, and this live public Vercel full-product site.</div></div>
+        <div class="phase-box"><div class="pnum">PHASE 7 · v1.0.0</div><div class="ptitle">Sealed Test &amp; Career Pack</div><div class="pdesc">One-shot Sep 9–10 sealed test, <code>no_day_of_week</code> ablation, final report, video script, article, resume bullets &amp; 12 Q&amp;As.</div></div>
+        <div class="phase-box"><div class="pnum">QUALITY · CI</div><div class="ptitle">42/42 Automated Checks</div><div class="pdesc">Anti-leakage future-mutation tests, 100-trial fuzz conservation, tamper detection, workflow boundaries &amp; FastAPI <code>TestClient</code>.</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Honest Novelty Audit (What We Do NOT Claim as New)</h2>
+      <div class="callout blue">
+        <strong>Already built by others:</strong> Mule detection (<code>MuleHunter.AI</code>) · FIFO/LIFO/Proportional/LIBR tracing + static floor/ceiling spread (<code>Mule-Matrix</code>, unlicensed — zero code copied) · Partial liens &amp; restitution (<code>anupaat</code>, MIT) · Min-cut/knapsack freeze targeting (<code>mulenet</code>, unlicensed — zero code copied) · Capacity-aware pre-settlement interdiction simulation (<code>PixSim</code>, arXiv:2609.30684).<br/>
+        <strong>Narrow hypothesis tested here:</strong> Online, event-driven debit-hold <em>lifecycle resizing</em> across multi-rule disagreement under arrival lag and finite analyst capacity.
       </div>
     </div>
   </section>
 
-  <div id="caseDesc" class="note" style="margin-top:12px"></div>
-  <div id="loading" class="loading" style="display:none">Running live Python replay & multi-rule tracing...</div>
+  <!-- ==================== 2. LIVE WORKBENCH ==================== -->
+  <section id="view-workbench" class="view">
+    <section class="controls">
+      <div><label for="familySel">Scenario Family (7 cases)</label><select id="familySel"></select></div>
+      <div>
+        <label for="lagRange">Complaint Arrival Lag: <span id="lagVal" style="color:var(--lime)">30</span> min</label>
+        <input id="lagRange" type="range" min="0" max="1440" step="5" value="30" />
+        <div class="presets">
+          <button class="preset" data-lag="1">1m</button>
+          <button class="preset" data-lag="5">5m</button>
+          <button class="preset active" data-lag="30">30m</button>
+          <button class="preset" data-lag="120">2h</button>
+          <button class="preset" data-lag="1440">24h</button>
+        </div>
+      </div>
+      <div><label for="policySel">Active Policy</label><select id="policySel"></select></div>
+      <div>
+        <label>Customer Evidence Toggle</label>
+        <div class="check-row"><input id="replyChk" type="checkbox" checked /><span>Include verified merchant reply (Day 1)</span></div>
+      </div>
+    </section>
 
-  <section class="kpis">
-    <div class="kpi"><div class="k">Seed Amount</div><div class="v" id="kSeed">—</div><div class="hint" id="kCaseId">—</div></div>
-    <div class="kpi"><div class="k">Stolen Intercepted</div><div class="v" style="color:var(--lime)" id="kInt">—</div><div class="hint">Weighted share kept held</div></div>
-    <div class="kpi"><div class="k">Innocent ₹-Days Held</div><div class="v" style="color:var(--blue)" id="kInn">—</div><div class="hint">Lower is fairer</div></div>
-    <div class="kpi"><div class="k">Wrong Holds</div><div class="v" style="color:var(--coral)" id="kWrong">—</div><div class="hint">Clean accounts touched</div></div>
-    <div class="kpi"><div class="k">Audit Chain (SHA-256)</div><div class="v" style="color:var(--lime)" id="kAudit">—</div><div class="hint" id="kAuditN">—</div></div>
-  </section>
+    <div id="caseDesc" class="note"></div>
+    <div id="loading" class="loading" style="display:none">Running live Python replay &amp; multi-rule tracing...</div>
 
-  <nav class="tabs">
-    <button class="tab active" data-tab="trail">1. Money Trail & Disagreement Band</button>
-    <button class="tab" data-tab="holds">2. Hold History & Reasons</button>
-    <button class="tab" data-tab="compare">3. Live Policy vs 5 Baselines</button>
-    <button class="tab" data-tab="benchmarks">4. RBI Timeline & Real Benchmarks</button>
-  </nav>
+    <div class="kpis">
+      <div class="kpi"><div class="k">Seed Amount</div><div class="v" id="kSeed">—</div><div class="h" id="kCaseId">—</div></div>
+      <div class="kpi"><div class="k">Stolen Intercepted</div><div class="v" style="color:var(--lime)" id="kInt">—</div><div class="h">Held inside tracked rail</div></div>
+      <div class="kpi"><div class="k">Innocent ₹-Days Held</div><div class="v" style="color:var(--blue)" id="kInn">—</div><div class="h">Lower is fairer</div></div>
+      <div class="kpi"><div class="k">Wrong Holds</div><div class="v" style="color:var(--coral)" id="kWrong">—</div><div class="h">Clean accounts touched</div></div>
+      <div class="kpi"><div class="k">Audit Chain (SHA-256)</div><div class="v" style="color:var(--lime)" id="kAudit">—</div><div class="h" id="kAuditN">—</div></div>
+    </div>
 
-  <div id="tab-trail" class="panel active">
-    <h2>Directed Money Trail (Exact Minor-Unit Conservation)</h2>
-    <p class="note">FIFO (Clayton's Case), Proportional (Haircut), and LIFO run in lockstep over settled events strictly up to <code>visible_time</code>. Try <code>hold_gaming_2027</code> to watch the consensus floor collapse to ₹0.</p>
-    <div class="graph-box" id="graphBox"></div>
-    <div id="consBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
-    <table>
-      <thead><tr><th>Account</th><th>Type</th><th class="num">Balance (₹)</th><th class="num">FIFO (₹)</th><th class="num">Prop (₹)</th><th class="num">LIFO (₹)</th><th class="num">Floor (₹)</th><th class="num">Band (₹)</th></tr></thead>
-      <tbody id="nodesBody"></tbody>
-    </table>
-    <div class="bar-card" style="margin-top:16px">
-      <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">DISAGREEMENT BAND COMPARISON PER ACCOUNT (FLOOR vs CEILING)</div>
+    <div class="card">
+      <h2>Directed Money Trail &amp; Multi-Rule Disagreement Band</h2>
+      <p class="note">Exact minor-unit tracing runs FIFO, Proportional, and LIFO simultaneously with zero future leakage. Try <code>hold_gaming_2027</code> or <code>innocent_merchant</code>.</p>
+      <div class="graph-box" id="graphBox"></div>
+      <div id="consBadges" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
+      <table>
+        <thead><tr><th>Account</th><th>Type</th><th class="num">Balance (₹)</th><th class="num">FIFO (₹)</th><th class="num">Prop (₹)</th><th class="num">LIFO (₹)</th><th class="num">Floor (₹)</th><th class="num">Band (₹)</th></tr></thead>
+        <tbody id="nodesBody"></tbody>
+      </table>
+      <h3>Consensus Floor (lime) vs. Disagreement Band (coral)</h3>
       <div id="bandBars"></div>
     </div>
-  </div>
 
-  <div id="tab-holds" class="panel">
-    <h2>Append-Only Hash-Chained Hold History</h2>
-    <p class="note">Every hold placement, resize, release, and no-op records deterministic reason codes and a SHA-256 link to the preceding entry.</p>
-    <table>
-      <thead><tr><th>ID</th><th>Account</th><th>Action</th><th class="num">Prev (₹)</th><th class="num">New (₹)</th><th>Reason Code</th><th>Detail</th><th>Hash</th></tr></thead>
-      <tbody id="holdsBody"></tbody>
-    </table>
-  </div>
-
-  <div id="tab-compare" class="panel">
-    <h2>Live Comparison vs 5 Baselines</h2>
-    <p class="note">Evaluated inside the exact same replay loop with real debit-hold blocking. <code>oracle_hindsight</code> reads held-out labels (unreachable upper bound).</p>
-    <table>
-      <thead><tr><th>Policy</th><th class="num">Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Latency (m)</th><th class="num">Resizes</th><th class="num">Escalations</th></tr></thead>
-      <tbody id="compBody"></tbody>
-    </table>
-    <div class="grid2">
-      <div class="bar-card">
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">STOLEN MONEY INTERCEPTED (%) — HIGHER IS BETTER</div>
-        <div id="compIntBars"></div>
+    <div class="card">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+        <div>
+          <h2 style="margin:0">Append-Only Hash-Chained Hold History</h2>
+          <p class="note" style="margin:2px 0 0">Test cryptographic tamper detection live against the Python backend.</p>
+        </div>
+        <button id="tamperBtn" class="btn coral">Run +₹1.00 Tamper Demo</button>
       </div>
-      <div class="bar-card">
-        <div style="font-family:var(--mono);font-size:12px;color:var(--muted);margin-bottom:8px">INNOCENT ₹-DAYS HELD — LOWER IS BETTER</div>
-        <div id="compInnBars"></div>
+      <div id="tamperResult"></div>
+      <table>
+        <thead><tr><th>ID</th><th>Account</th><th>Action</th><th class="num">Prev (₹)</th><th class="num">New (₹)</th><th>Reason Code</th><th>Detail</th><th>Hash</th></tr></thead>
+        <tbody id="holdsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== 3. POLICY LAB ==================== -->
+  <section id="view-policy" class="view">
+    <div class="card">
+      <h2>Live Single-Case Comparison vs 5 Baselines</h2>
+      <p class="note">Updates dynamically with the scenario, lag &amp; reply controls from the Live Workbench. <code>oracle_hindsight</code> reads held-out labels (unreachable upper bound).</p>
+      <table>
+        <thead><tr><th>Policy</th><th class="num">Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Latency (m)</th><th class="num">Resizes</th><th class="num">Escalations</th></tr></thead>
+        <tbody id="compBody"></tbody>
+      </table>
+      <div class="grid2" style="margin-top:14px">
+        <div class="phase-box"><div class="pnum">STOLEN MONEY INTERCEPTED (%) — HIGHER BETTER</div><div id="compIntBars"></div></div>
+        <div class="phase-box"><div class="pnum">INNOCENT ₹-DAYS HELD — LOWER BETTER</div><div id="compInnBars"></div></div>
       </div>
     </div>
-  </div>
 
-  <div id="tab-benchmarks" class="panel">
-    <h2>Simulated Case Workflow (RBI/2026-27/311 Excerpts)</h2>
-    <p class="note">Effective 1 Jul 2027. Includes configurable <code>lea_timer_anchor</code> (<code>police_reference</code> vs <code>hold_date</code>) and inserted para <code>50(1A)</code> 5-year retention. Does not claim compliance.</p>
-    <div class="kpis" id="wfCards"></div>
+    <div class="card">
+      <h2>Phase 4 — 42-Case Mixed Workload Benchmark (<code>lag=30m</code>, Cap <code>15/day</code>)</h2>
+      <div class="callout warn">
+        <strong>Honest Verdict:</strong> Pure start-low (<code>α_init = 0</code>) cuts innocent ₹-days by <strong>99.8%</strong> with <strong>0 wrong holds</strong>, but loses <strong>18.4pp</strong> of stolen money (<code>43.36%</code> vs <code>61.79%</code>) and hits <code>0%</code> on <code>hold_gaming_2027</code>. Cost-weighted HoldRight (<code>holdright_cost_init</code>) trades <code>-4.5pp</code> intercept for <strong>20.6× less harm vs full freeze</strong> and drops queue expiry <strong>73.7% → 3.3%</strong>.
+      </div>
+      <table>
+        <thead><tr><th>Policy</th><th class="num">Weighted Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Escalations</th><th class="num">Queue Expiry %</th></tr></thead>
+        <tbody id="p4Body"></tbody>
+      </table>
 
-    <h3>Sealed-Test ML Results — IBM AML HI-Small (2022-09-09..10, 845,157 rows, 0.1129% pos)</h3>
-    <table>
-      <thead><tr><th>Model</th><th class="num">Val PR-AUC</th><th class="num">Sealed Test PR-AUC</th><th class="num">ROC-AUC</th><th class="num">Brier</th><th class="num">ECE</th><th class="num">Recall @ 0.5%</th></tr></thead>
-      <tbody id="mlBody"></tbody>
-    </table>
+      <h3>No-Reply Ablation (Customer Early Release Disabled)</h3>
+      <table>
+        <thead><tr><th>Policy</th><th class="num">Weighted Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th></tr></thead>
+        <tbody id="p4NoReplyBody"></tbody>
+      </table>
+    </div>
 
-    <h3>Phase 4 — 42-Case Mixed Workload Benchmark (lag = 30m, Analyst Cap = 15/day)</h3>
-    <table>
-      <thead><tr><th>Policy</th><th class="num">Weighted Intercept %</th><th class="num">Innocent ₹-Days</th><th class="num">Wrong Holds</th><th class="num">Escalations</th><th class="num">Queue Expiry %</th></tr></thead>
-      <tbody id="p4Body"></tbody>
-    </table>
-  </div>
+    <div class="card">
+      <h2>Complaint-Lag Sweep (<code>1m → 24h</code>) — Loaded Live from JSON Report</h2>
+      <p class="note">Directly tests whether starting low lets too much stolen money escape as reporting lag grows.</p>
+      <table>
+        <thead><tr><th>Lag</th><th class="num">full_freeze</th><th class="num">onetime_prop</th><th class="num">onetime_ceiling</th><th class="num">start_low</th><th class="num">cost_init</th></tr></thead>
+        <tbody id="lagSweepBody"></tbody>
+      </table>
+
+      <h3>Per-Scenario Intercept % Matrix (<code>lag = 30m</code>)</h3>
+      <table>
+        <thead><tr><th>Scenario Family</th><th class="num">full_freeze</th><th class="num">onetime_prop</th><th class="num">onetime_ceiling</th><th class="num">start_low</th><th class="num">cost_init</th></tr></thead>
+        <tbody id="perScenBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ==================== 4. ML & DATA LAB ==================== -->
+  <section id="view-ml" class="view">
+    <div class="card">
+      <h2>IBM AML <code>HI-Small</code> Data Hygiene Traps Caught Before Training</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Total Raw Rows</div><div class="v">5,078,345</div><div class="h">Sep 1 – Sep 18, 2022</div></div>
+        <div class="kpi"><div class="k">Out-of-Order Rows</div><div class="v" style="color:var(--coral)">47.6%</div><div class="h">2,418,736 rows unsorted</div></div>
+        <div class="kpi"><div class="k">Laundering Positives</div><div class="v" style="color:var(--amber)">0.1019%</div><div class="h">5,177 (~1 in 981)</div></div>
+        <div class="kpi"><div class="k">Self-Loops Excluded</div><div class="v">591,212</div><div class="h">507k on Day 1 alone</div></div>
+        <div class="kpi"><div class="k">FX Mismatches</div><div class="v">72,170</div><div class="h">1.42% cross-currency</div></div>
+      </div>
+      <div class="callout warn">
+        <strong>Two Major Traps Fixed:</strong> (1) CSV header duplicates the column name <code>Account</code> twice (mapped positionally + scoped as <code>bank_id:account_number</code>). (2) <strong>Sep 11–18 is a simulator tail artifact:</strong> background traffic halts on Sep 10, leaving 1,108 rows with <strong>87%–100% positives</strong>! Excluded from all splits.
+      </div>
+      <p class="note"><strong>Strict temporal split (non-self-loop):</strong> Train <code>Sep 1–6</code> (2.70M) · Val-Cal <code>Sep 7</code> (472k, early stop + Platt) · Val-Eval <code>Sep 8</code> (472k) · <strong>Sealed Test <code>Sep 9–10</code> (845k, evaluated once)</strong>.</p>
+    </div>
+
+    <div class="card">
+      <h2>Val-Eval vs One-Shot Sealed Test Results</h2>
+      <div class="callout">
+        <strong>Real Failure Caught &amp; Fixed:</strong> First weighted LightGBM (<code>scale_pos_weight=100</code> + <code>average_precision</code> early stopping) halted at <strong>tree 2</strong> (<code>raw_roc=0.3927</code>, negative Platt slope <code>-0.070</code>). Natural priors + <code>binary_logloss</code> converged cleanly (<code>best_iter=301</code>).<br/>
+        <strong>Ablation Bonus:</strong> Dropping <code>day_of_week</code> (suspected synthetic weekend shortcut) <strong>improved both Val PR-AUC (0.4565 → 0.4747) and Sealed Test PR-AUC (0.4222 → 0.4298)</strong>!
+      </div>
+      <table>
+        <thead><tr><th>Model</th><th class="num">Val PR-AUC</th><th class="num">Sealed Test PR-AUC</th><th class="num">ROC-AUC</th><th class="num">Brier</th><th class="num">ECE</th><th class="num">Recall @ 0.5%</th></tr></thead>
+        <tbody id="mlBody"></tbody>
+      </table>
+      <h3>Sealed Test PR-AUC Comparison</h3>
+      <div id="mlBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>LightGBM (Full Causal Graph) — Top Gain Feature Importances</h2>
+      <p class="note">Loaded live from <code>reports/phase2_val_metrics.json</code>.</p>
+      <div id="impBars"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 5. RBI WORKFLOW SIM ==================== -->
+  <section id="view-workflow" class="view">
+    <div class="card">
+      <h2>Interactive Case Workflow Simulator (<code>RBI/2026-27/311</code> Excerpts)</h2>
+      <p class="note">Powered live by Python <code>CaseWorkflowEngine</code> (27 Nov 2026; effective 1 Jul 2027). Explicitly <strong>does not claim RBI compliance</strong>; full paginated PDF review remains required before production use.</p>
+      <div class="controls" style="margin-top:10px">
+        <div>
+          <label for="wfScen">Workflow Path</label>
+          <select id="wfScen">
+            <option value="no_reply_day31_lift">No customer reply → Day 7 LEA → Day 31 auto-lift (EDD)</option>
+            <option value="customer_cleared">Customer replies Day 3 → Bank satisfied → Release Day 6</option>
+            <option value="lea_directive_freeze">No reply → LEA statutory directive Day 18 → Legal freeze → Restored</option>
+          </select>
+        </div>
+        <div>
+          <label for="wfAnchor">Day-30 Timer Anchor (Flagged Ambiguity)</label>
+          <select id="wfAnchor">
+            <option value="police_reference">police_reference (30d after LEA referral)</option>
+            <option value="hold_date">hold_date (30d after initial debit hold)</option>
+          </select>
+        </div>
+        <div>
+          <label>Maker-Checker Control Test</label>
+          <div class="check-row"><input id="wfSelfChk" type="checkbox" checked /><span>Attempt analyst self-approval (should block!)</span></div>
+        </div>
+        <div><button id="wfRunBtn" class="btn primary" style="width:100%">Run Workflow Trace</button></div>
+      </div>
+      <div id="wfOut"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 6. DOCS, UML & CAREER ==================== -->
+  <section id="view-docs" class="view">
+    <div class="docs-layout">
+      <div class="doc-list" id="docList">Loading catalog...</div>
+      <div class="doc-viewer">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <h2 id="docTitle" style="margin:0">Select a document or UML diagram</h2>
+          <a id="docGhLink" class="btn-link" href="https://github.com/harshkhamkar26/holdright" target="_blank" rel="noreferrer">View on GitHub ↗</a>
+        </div>
+        <div id="docMermaid"></div>
+        <pre id="docContent">Loading...</pre>
+      </div>
+    </div>
+  </section>
 
   <footer>
-    Built by <a href="https://github.com/harshkhamkar26">Harsh Khamkar</a> · MIT Code · IBM AML HI-Small (CDLA-Sharing-1.0) & AMLSim (Apache-2.0) kept locally & excluded from Git · Zero PII
+    <strong>HoldRight v1.0.0</strong> by <a href="https://github.com/harshkhamkar26">Harsh Khamkar</a> ·
+    MIT Code · IBM AML <code>HI-Small</code> (CDLA-Sharing-1.0) &amp; <code>AMLSim</code> (Apache-2.0) kept locally ·
+    <a href="https://github.com/harshkhamkar26/holdright">GitHub Repo</a> ·
+    <a href="/api/docs">Swagger API</a>
   </footer>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
 <script>
+if (window.mermaid) mermaid.initialize({ startOnLoad: false, theme: "default" });
+
 const API = "/api";
 const fmt = (n, d = 2) => Number(n ?? 0).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Navigation
+function switchView(view) {
+  document.querySelectorAll(".ntab").forEach((b) => b.classList.toggle("active", b.dataset.view === view));
+  document.querySelectorAll(".view").forEach((v) => v.classList.toggle("active", v.id === "view-" + view));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  if (view === "docs" && !docsLoaded) loadCatalog();
+}
+document.querySelectorAll(".ntab").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.view)));
+document.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => switchView(b.dataset.go)));
 
 const SCENARIOS = [
   ["classic_layering", "classic_layering — Victim → M1 → M2 → Off-ramp"],
@@ -268,15 +487,7 @@ const SCENARIOS = [
   ["hold_gaming_2027", "hold_gaming_2027 — 50/50 mix collapses floor to ₹0"],
   ["deepfake_app_fast_drain", "deepfake_app_fast_drain — 55s drain to opaque VASP"],
 ];
-const POLICIES = [
-  "holdright_cost_init",
-  "holdright_start_low",
-  "full_freeze",
-  "onetime_fifo",
-  "onetime_prop",
-  "onetime_ceiling",
-  "oracle_hindsight",
-];
+const POLICIES = ["holdright_cost_init", "holdright_start_low", "full_freeze", "onetime_fifo", "onetime_prop", "onetime_ceiling", "oracle_hindsight"];
 
 const familySel = document.getElementById("familySel");
 const policySel = document.getElementById("policySel");
@@ -291,30 +502,19 @@ SCENARIOS.forEach(([v, lbl]) => {
 });
 POLICIES.forEach((v) => policySel.add(new Option(v, v)));
 
-document.querySelectorAll(".tab").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-    btn.classList.add("active");
-    document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-  });
-});
-
-document.querySelectorAll(".preset").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    lagRange.value = btn.dataset.lag;
-    lagVal.textContent = btn.dataset.lag;
-    document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b === btn));
-    refresh();
-  });
-});
+document.querySelectorAll(".preset").forEach((btn) => btn.addEventListener("click", () => {
+  lagRange.value = btn.dataset.lag;
+  lagVal.textContent = btn.dataset.lag;
+  document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b === btn));
+  refresh();
+}));
 
 let timer;
 const schedule = () => {
   lagVal.textContent = lagRange.value;
   document.querySelectorAll(".preset").forEach((b) => b.classList.toggle("active", b.dataset.lag === lagRange.value));
   clearTimeout(timer);
-  timer = setTimeout(refresh, 160);
+  timer = setTimeout(refresh, 150);
 };
 familySel.addEventListener("change", refresh);
 policySel.addEventListener("change", refresh);
@@ -323,89 +523,61 @@ lagRange.addEventListener("input", schedule);
 
 function renderGraph(nodes, edges) {
   const layers = {};
-  const inDeg = {};
-  nodes.forEach((n) => { inDeg[n.account_id] = 0; layers[n.account_id] = 0; });
-  edges.forEach((e) => { inDeg[e.to_account] = (inDeg[e.to_account] || 0) + 1; });
+  nodes.forEach((n) => { layers[n.account_id] = 0; });
   for (let i = 0; i < nodes.length; i++) {
     edges.forEach((e) => {
-      if (layers[e.to_account] <= layers[e.from_account] && layers[e.from_account] < 4) {
-        layers[e.to_account] = layers[e.from_account] + 1;
-      }
+      if (layers[e.to_account] <= layers[e.from_account] && layers[e.from_account] < 4) layers[e.to_account] = layers[e.from_account] + 1;
     });
   }
   const byLayer = {};
-  nodes.forEach((n) => {
-    const l = layers[n.account_id] || 0;
-    (byLayer[l] = byLayer[l] || []).push(n);
-  });
-  const layerKeys = Object.keys(byLayer).map(Number).sort((a, b) => a - b);
-  const colW = 240, nodeW = 190, nodeH = 82, rowGap = 24;
-  const maxRows = Math.max(...layerKeys.map((k) => byLayer[k].length));
-  const width = Math.max(760, layerKeys.length * colW + 40);
-  const height = Math.max(200, maxRows * (nodeH + rowGap) + 40);
-
+  nodes.forEach((n) => { (byLayer[layers[n.account_id] || 0] = byLayer[layers[n.account_id] || 0] || []).push(n); });
+  const keys = Object.keys(byLayer).map(Number).sort((a, b) => a - b);
+  const colW = 240, nodeW = 190, nodeH = 82, rowGap = 22;
+  const maxRows = Math.max(...keys.map((k) => byLayer[k].length));
+  const width = Math.max(760, keys.length * colW + 40);
+  const height = Math.max(195, maxRows * (nodeH + rowGap) + 36);
   const pos = {};
-  layerKeys.forEach((k, ci) => {
+  keys.forEach((k, ci) => {
     const list = byLayer[k];
-    const totalH = list.length * nodeH + (list.length - 1) * rowGap;
-    const startY = (height - totalH) / 2;
-    list.forEach((n, ri) => {
-      pos[n.account_id] = { x: 24 + ci * colW, y: startY + ri * (nodeH + rowGap) };
-    });
+    const startY = (height - (list.length * nodeH + (list.length - 1) * rowGap)) / 2;
+    list.forEach((n, ri) => { pos[n.account_id] = { x: 24 + ci * colW, y: startY + ri * (nodeH + rowGap) }; });
   });
-
-  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${Math.min(width, 680)}px;display:block">`;
-  svg += `<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#85baff"/></marker><marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7657"/></marker></defs>`;
-
-  edges.forEach((e, idx) => {
+  let svg = `<svg viewBox="0 0 ${width} ${height}" width="100%" style="min-width:${Math.min(width, 660)}px;display:block">`;
+  svg += `<defs><marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#85baff"/></marker><marker id="aR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff7657"/></marker></defs>`;
+  edges.forEach((e) => {
     const a = pos[e.from_account], b = pos[e.to_account];
     if (!a || !b) return;
-    const x1 = a.x + nodeW, y1 = a.y + nodeH / 2;
-    const x2 = b.x, y2 = b.y + nodeH / 2;
     const back = b.x <= a.x;
     const col = e.is_seed ? "#ff7657" : "#85baff";
-    const m = e.is_seed ? "url(#arrRed)" : "url(#arr)";
-    const mx = (x1 + x2) / 2;
-    const my = back ? Math.min(y1, y2) - 42 : (y1 + y2) / 2 - 6;
-    const d = back ? `M${a.x + nodeW/2},${a.y} Q${mx},${my - 20} ${b.x + nodeW/2},${b.y}` : `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
-    svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${e.is_seed ? 2.5 : 1.6}" opacity="0.88" marker-end="${m}"/>`;
-    const lx = back ? mx : mx;
-    const ly = back ? my - 8 : my - 2;
-    svg += `<text x="${lx}" y="${ly}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="${col}">₹${fmt(e.amount_inr, 0)}</text>`;
+    const mk = e.is_seed ? "url(#aR)" : "url(#aB)";
+    const x1 = a.x + nodeW, y1 = a.y + nodeH / 2, x2 = b.x, y2 = b.y + nodeH / 2;
+    const mx = (x1 + x2) / 2, my = back ? Math.min(y1, y2) - 40 : (y1 + y2) / 2 - 5;
+    const d = back ? `M${a.x + nodeW / 2},${a.y} Q${mx},${my - 18} ${b.x + nodeW / 2},${b.y}` : `M${x1},${y1} Q${mx},${my} ${x2},${y2}`;
+    svg += `<path d="${d}" fill="none" stroke="${col}" stroke-width="${e.is_seed ? 2.4 : 1.6}" marker-end="${mk}"/>`;
+    svg += `<text x="${mx}" y="${back ? my - 6 : my - 2}" text-anchor="middle" font-family="ui-monospace,monospace" font-size="11" fill="${col}">₹${fmt(e.amount_inr, 0)}</text>`;
   });
-
   nodes.forEach((n) => {
     const p = pos[n.account_id];
     const stroke = n.is_offramp ? "#ff7657" : (n.band_inr > 0 ? "#d7f36a" : "#3a4935");
     const fill = n.is_offramp ? "#2b1916" : "#1c241a";
-    svg += `<g transform="translate(${p.x},${p.y})">`;
-    svg += `<rect width="${nodeW}" height="${nodeH}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`;
-    svg += `<text x="12" y="22" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#eef3e8">${esc(n.account_id)}</text>`;
-    svg += `<text x="12" y="38" font-family="ui-monospace,monospace" font-size="10" fill="#9ba895">${esc(n.archetype)}${n.is_offramp ? " [OFF]" : ""}</text>`;
-    svg += `<text x="12" y="56" font-family="ui-monospace,monospace" font-size="11" fill="#85baff">Bal: ₹${fmt(n.balance_inr, 0)}</text>`;
-    svg += `<text x="12" y="72" font-family="ui-monospace,monospace" font-size="10" fill="#d7f36a">F: ₹${fmt(n.floor_inr, 0)} | B: ₹${fmt(n.band_inr, 0)}</text>`;
-    svg += `</g>`;
+    svg += `<g transform="translate(${p.x},${p.y})"><rect width="${nodeW}" height="${nodeH}" rx="12" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>`
+      + `<text x="12" y="22" font-family="ui-monospace,monospace" font-size="12" font-weight="700" fill="#eef3e8">${esc(n.account_id)}</text>`
+      + `<text x="12" y="38" font-family="ui-monospace,monospace" font-size="10" fill="#9ba895">${esc(n.archetype)}${n.is_offramp ? " [OFF]" : ""}</text>`
+      + `<text x="12" y="56" font-family="ui-monospace,monospace" font-size="11" fill="#85baff">Bal: ₹${fmt(n.balance_inr, 0)}</text>`
+      + `<text x="12" y="72" font-family="ui-monospace,monospace" font-size="10" fill="#d7f36a">F: ₹${fmt(n.floor_inr, 0)} | B: ₹${fmt(n.band_inr, 0)}</text></g>`;
   });
-  svg += `</svg>`;
-  document.getElementById("graphBox").innerHTML = svg;
+  document.getElementById("graphBox").innerHTML = svg + `</svg>`;
 }
 
 async function refresh() {
-  const family = familySel.value;
-  const lag = Number(lagRange.value);
-  const policy = policySel.value;
-  const reply = replyChk.checked;
+  const family = familySel.value, lag = Number(lagRange.value), policy = policySel.value, reply = replyChk.checked;
   document.getElementById("loading").style.display = "block";
+  document.getElementById("tamperResult").innerHTML = "";
   try {
     const [bRes, cRes] = await Promise.all([
       fetch(`${API}/cases/${encodeURIComponent(family)}?lag_minutes=${lag}&policy_name=${encodeURIComponent(policy)}&include_customer_reply=${reply}`),
-      fetch(`${API}/simulate/compare`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ family, lag_minutes: lag, include_customer_reply: reply }),
-      }),
+      fetch(`${API}/simulate/compare`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ family, lag_minutes: lag, include_customer_reply: reply }) }),
     ]);
-    if (!bRes.ok || !cRes.ok) throw new Error("API error");
     const bundle = await bRes.json();
     const comp = await cRes.json();
 
@@ -419,124 +591,163 @@ async function refresh() {
     document.getElementById("kAuditN").textContent = `${bundle.audit_integrity.n_records} logged decisions`;
 
     renderGraph(bundle.trail.nodes, bundle.trail.edges);
-
     document.getElementById("consBadges").innerHTML = Object.entries(bundle.trail.conservation).map(([r, v]) =>
-      `<span class="pill ${v.is_exact ? "ok" : "warn"}">${esc(r)}: tracked ₹${fmt(v.tracked_inr, 2)} + offramp ₹${fmt(v.dissipated_inr, 2)} = ₹${fmt(v.seed_inr, 2)} ${v.is_exact ? "✓" : "DRIFT"}</span>`
+      `<span class="pill ${v.is_exact ? "ok" : "warn"}">${esc(r)}: tracked ₹${fmt(v.tracked_inr)} + offramp ₹${fmt(v.dissipated_inr)} = ₹${fmt(v.seed_inr)} ${v.is_exact ? "✓" : "DRIFT"}</span>`
     ).join("");
-
-    document.getElementById("nodesBody").innerHTML = bundle.trail.nodes.map((n) => `
-      <tr>
-        <td><code>${esc(n.account_id)}</code></td>
-        <td><span class="pill ${n.is_offramp ? "warn" : "blue"}">${esc(n.archetype)}</span></td>
-        <td class="num">${fmt(n.balance_inr)}</td>
-        <td class="num">${fmt(n.fifo_inr)}</td>
-        <td class="num">${fmt(n.prop_inr)}</td>
-        <td class="num">${fmt(n.lifo_inr)}</td>
-        <td class="num" style="color:var(--lime)">${fmt(n.floor_inr)}</td>
-        <td class="num" style="color:var(--coral)">${fmt(n.band_inr)}</td>
-      </tr>`).join("");
-
-    const maxCeil = Math.max(1, ...bundle.trail.nodes.map((n) => n.ceiling_inr));
-    document.getElementById("bandBars").innerHTML = bundle.trail.nodes.map((n) => {
-      const fPct = (100 * n.floor_inr) / maxCeil;
-      const bPct = (100 * n.band_inr) / maxCeil;
-      return `<div class="bar-row">
-        <div class="bar-head"><span>${esc(n.account_id)}</span><span>Floor ₹${fmt(n.floor_inr, 0)} · Band ₹${fmt(n.band_inr, 0)}</span></div>
-        <div class="bar-track" style="position:relative">
-          <div style="position:absolute;left:0;top:0;height:100%;width:${fPct}%;background:var(--lime)"></div>
-          <div style="position:absolute;left:${fPct}%;top:0;height:100%;width:${bPct}%;background:var(--coral)"></div>
-        </div>
-      </div>`;
-    }).join("");
+    document.getElementById("nodesBody").innerHTML = bundle.trail.nodes.map((n) => `<tr>
+      <td><code>${esc(n.account_id)}</code></td><td><span class="pill ${n.is_offramp ? "warn" : "blue"}">${esc(n.archetype)}</span></td>
+      <td class="num">${fmt(n.balance_inr)}</td><td class="num">${fmt(n.fifo_inr)}</td><td class="num">${fmt(n.prop_inr)}</td>
+      <td class="num">${fmt(n.lifo_inr)}</td><td class="num" style="color:var(--lime)">${fmt(n.floor_inr)}</td><td class="num" style="color:var(--coral)">${fmt(n.band_inr)}</td></tr>`).join("");
+    const maxC = Math.max(1, ...bundle.trail.nodes.map((n) => n.ceiling_inr));
+    document.getElementById("bandBars").innerHTML = bundle.trail.nodes.map((n) => `<div class="bar-row">
+      <div class="bar-head"><span>${esc(n.account_id)}</span><span>Floor ₹${fmt(n.floor_inr, 0)} · Band ₹${fmt(n.band_inr, 0)}</span></div>
+      <div class="bar-track"><div style="position:absolute;left:0;top:0;height:100%;width:${(100 * n.floor_inr) / maxC}%;background:var(--lime)"></div>
+      <div style="position:absolute;left:${(100 * n.floor_inr) / maxC}%;top:0;height:100%;width:${(100 * n.band_inr) / maxC}%;background:var(--coral)"></div></div></div>`).join("");
 
     document.getElementById("holdsBody").innerHTML = bundle.hold_history.length
-      ? bundle.hold_history.map((h) => `
-        <tr>
-          <td><code>${esc(h.decision_id)}</code></td>
-          <td><code>${esc(h.account_id)}</code></td>
-          <td><span class="pill blue">${esc(h.action)}</span></td>
-          <td class="num">${fmt(h.prev_hold_inr)}</td>
-          <td class="num">${fmt(h.new_hold_inr)}</td>
-          <td><code>${esc(h.reason_code)}</code></td>
-          <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis">${esc(h.reason_detail)}</td>
-          <td><code>${esc(h.entry_hash_short)}…</code></td>
-        </tr>`).join("")
-      : `<tr><td colspan="8" style="color:var(--muted)">No hold records emitted for this policy/scenario.</td></tr>`;
+      ? bundle.hold_history.map((h) => `<tr><td><code>${esc(h.decision_id)}</code></td><td><code>${esc(h.account_id)}</code></td><td><span class="pill blue">${esc(h.action)}</span></td>
+          <td class="num">${fmt(h.prev_hold_inr)}</td><td class="num">${fmt(h.new_hold_inr)}</td><td><code>${esc(h.reason_code)}</code></td>
+          <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis">${esc(h.reason_detail)}</td><td><code>${esc(h.entry_hash_short)}…</code></td></tr>`).join("")
+      : `<tr><td colspan="8" style="color:var(--muted)">No hold records emitted.</td></tr>`;
 
-    document.getElementById("compBody").innerHTML = comp.policies.map((p) => {
-      const hl = p.policy_name.startsWith("holdright") ? "style='background:#212b1d'" : "";
-      return `<tr ${hl}>
-        <td><code>${esc(p.policy_name)}</code></td>
-        <td class="num">${fmt(p.intercept_pct, 1)}%</td>
-        <td class="num">${fmt(p.innocent_inr_days, 0)}</td>
-        <td class="num">${p.wrong_hold_accounts}</td>
-        <td class="num">${p.decision_latency_min ?? "—"}</td>
-        <td class="num">${p.hold_changes}</td>
-        <td class="num">${p.escalations}</td>
-      </tr>`;
-    }).join("");
-
-    const maxInn = Math.max(1, ...comp.policies.map((p) => p.innocent_inr_days));
-    document.getElementById("compIntBars").innerHTML = comp.policies.map((p) => `
-      <div class="bar-row">
-        <div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.intercept_pct, 1)}%</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, p.intercept_pct)}%;background:${p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--blue)"}"></div></div>
-      </div>`).join("");
-    document.getElementById("compInnBars").innerHTML = comp.policies.map((p) => `
-      <div class="bar-row">
-        <div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.innocent_inr_days, 0)}</span></div>
-        <div class="bar-track"><div class="bar-fill" style="width:${(100 * p.innocent_inr_days) / maxInn}%;background:${p.policy_name === "full_freeze" ? "var(--coral)" : (p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--amber)")}"></div></div>
-      </div>`).join("");
-
-    const wf = bundle.workflow;
-    document.getElementById("wfCards").innerHTML = [
-      ["Status", wf.status, "Maker ≠ Approver"],
-      ["Approver Role", wf.approver_role, `${wf.maker_id} → ${wf.approver_id}`],
-      ["Customer Reply Due", (wf.customer_reply_due_at || "").slice(0, 10), "7 calendar days"],
-      ["LEA Wait / Auto-Lift", `${wf.lea_wait_days}d (lift d31)`, `anchor: ${wf.lea_timer_anchor}`],
-      ["Retain Until", (wf.retain_until || "").slice(0, 10), "5 yrs (para 50(1A))"],
-    ].map(([k, v, h]) => `<div class="kpi"><div class="k">${esc(k)}</div><div class="v" style="font-size:17px">${esc(v)}</div><div class="hint">${esc(h)}</div></div>`).join("");
+    document.getElementById("compBody").innerHTML = comp.policies.map((p) => `<tr ${p.policy_name.startsWith("holdright") ? "style='background:#212b1d'" : ""}>
+      <td><code>${esc(p.policy_name)}</code></td><td class="num">${fmt(p.intercept_pct, 1)}%</td><td class="num">${fmt(p.innocent_inr_days, 0)}</td>
+      <td class="num">${p.wrong_hold_accounts}</td><td class="num">${p.decision_latency_min ?? "—"}</td><td class="num">${p.hold_changes}</td><td class="num">${p.escalations}</td></tr>`).join("");
+    const maxI = Math.max(1, ...comp.policies.map((p) => p.innocent_inr_days));
+    document.getElementById("compIntBars").innerHTML = comp.policies.map((p) => `<div class="bar-row"><div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.intercept_pct, 1)}%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100, p.intercept_pct)}%;background:${p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--blue)"}"></div></div></div>`).join("");
+    document.getElementById("compInnBars").innerHTML = comp.policies.map((p) => `<div class="bar-row"><div class="bar-head"><span>${esc(p.policy_name)}</span><span>${fmt(p.innocent_inr_days, 0)}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(100 * p.innocent_inr_days) / maxI}%;background:${p.policy_name === "full_freeze" ? "var(--coral)" : (p.policy_name.startsWith("holdright") ? "var(--lime)" : "var(--amber)")}"></div></div></div>`).join("");
   } finally {
     document.getElementById("loading").style.display = "none";
   }
 }
 
+document.getElementById("tamperBtn").addEventListener("click", async () => {
+  const res = await fetch(`${API}/audit/tamper-demo`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ family: familySel.value, lag_minutes: Number(lagRange.value), policy_name: policySel.value, tamper_index: 0 }),
+  });
+  const d = await res.json();
+  const box = document.getElementById("tamperResult");
+  box.innerHTML = d.tampered
+    ? `<div class="callout warn"><strong>TAMPER DETECTED ✓</strong> — Before: <code>VALID</code> → ${esc(d.tamper_note)} → After: <code>INVALID at index #${d.after_tamper.first_broken_index}</code> (${d.n_records} records checked).</div>`
+    : `<div class="callout blue">No hold records exist for this policy/scenario to tamper. Try <code>holdright_cost_init</code> on <code>hold_gaming_2027</code>.</div>`;
+});
+
 async function loadBenchmarks() {
   const res = await fetch(`${API}/benchmarks`);
   if (!res.ok) return;
   const data = await res.json();
+
+  // Phase 2/7 ML Lab
   const valMap = data.phase2_ml_val?.val_eval_metrics || {};
   const testMap = data.phase7_final_test?.sealed_test_metrics || {};
   const noDow = data.phase7_final_test?.sensitivity_no_day_of_week;
-  const mlEntries = Object.keys(testMap).map((k) => [k, valMap[k], testMap[k]]);
-  if (noDow) {
-    mlEntries.push(["lightgbm_no_day_of_week", noDow.val_eval_2022_09_08, noDow.sealed_test_2022_09_09_10]);
-  }
-  document.getElementById("mlBody").innerHTML = mlEntries.map(([name, vm, tm]) => `
-    <tr ${name === "lightgbm_no_day_of_week" ? "style='background:#212b1d'" : ""}>
-      <td><code>${esc(name)}</code></td>
-      <td class="num">${vm ? vm.pr_auc.toFixed(4) : "—"}</td>
-      <td class="num" style="color:var(--lime)">${tm.pr_auc.toFixed(4)}</td>
-      <td class="num">${tm.roc_auc.toFixed(4)}</td>
-      <td class="num">${tm.brier_score.toFixed(5)}</td>
-      <td class="num">${tm.ece_10bin.toFixed(5)}</td>
-      <td class="num">${(tm.at_review_capacity["0.50%"].recall_at_k * 100).toFixed(2)}%</td>
-    </tr>`).join("");
+  const entries = Object.keys(testMap).map((k) => [k, valMap[k], testMap[k]]);
+  if (noDow) entries.push(["lightgbm_no_day_of_week", noDow.val_eval_2022_09_08, noDow.sealed_test_2022_09_09_10]);
+  document.getElementById("mlBody").innerHTML = entries.map(([name, vm, tm]) => `<tr ${name === "lightgbm_no_day_of_week" ? "style='background:#212b1d'" : ""}>
+    <td><code>${esc(name)}</code></td><td class="num">${vm ? vm.pr_auc.toFixed(4) : "—"}</td>
+    <td class="num" style="color:var(--lime)">${tm.pr_auc.toFixed(4)}</td><td class="num">${tm.roc_auc.toFixed(4)}</td>
+    <td class="num">${tm.brier_score.toFixed(5)}</td><td class="num">${tm.ece_10bin.toFixed(5)}</td>
+    <td class="num">${(tm.at_review_capacity["0.50%"].recall_at_k * 100).toFixed(2)}%</td></tr>`).join("");
+  const maxPr = Math.max(0.01, ...entries.map(([, , tm]) => tm.pr_auc));
+  document.getElementById("mlBars").innerHTML = entries.map(([name, , tm]) => `<div class="bar-row"><div class="bar-head"><span>${esc(name)}</span><span>PR-AUC ${tm.pr_auc.toFixed(4)}</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(100 * tm.pr_auc) / maxPr}%;background:${name.includes("lightgbm") ? "var(--lime)" : "var(--blue)"}"></div></div></div>`).join("");
 
+  const imps = Object.entries(data.phase2_ml_val?.lightgbm_full_gain_importance || {}).slice(0, 10);
+  const maxImp = Math.max(0.01, ...imps.map(([, v]) => v));
+  document.getElementById("impBars").innerHTML = imps.map(([k, v]) => `<div class="bar-row"><div class="bar-head"><span>${esc(k)}</span><span>${(100 * v).toFixed(2)}%</span></div>
+    <div class="bar-track"><div class="bar-fill" style="width:${(100 * v) / maxImp}%;background:var(--blue)"></div></div></div>`).join("");
+
+  // Phase 4
   const p4 = data.phase4_policy_benchmark?.mixed_42_with_reply || {};
-  document.getElementById("p4Body").innerHTML = Object.entries(p4).map(([k, v]) => `
-    <tr ${k.startsWith("holdright") ? "style='background:#212b1d'" : ""}>
-      <td><code>${esc(k)}</code></td>
-      <td class="num">${fmt(v.weighted_intercept_pct, 2)}%</td>
-      <td class="num">${fmt(v.total_innocent_inr_days, 1)}</td>
-      <td class="num">${v.total_wrong_hold_accounts}</td>
-      <td class="num">${v.total_escalations}</td>
-      <td class="num">${fmt(v.queue_expiry_rate * 100, 1)}%</td>
-    </tr>`).join("");
+  document.getElementById("p4Body").innerHTML = Object.entries(p4).map(([k, v]) => `<tr ${k.startsWith("holdright") ? "style='background:#212b1d'" : ""}>
+    <td><code>${esc(k)}</code></td><td class="num">${fmt(v.weighted_intercept_pct, 2)}%</td><td class="num">${fmt(v.total_innocent_inr_days, 1)}</td>
+    <td class="num">${v.total_wrong_hold_accounts}</td><td class="num">${v.total_escalations}</td><td class="num">${fmt(v.queue_expiry_rate * 100, 1)}%</td></tr>`).join("");
+  const nr = data.phase4_policy_benchmark?.mixed_42_no_reply_ablation || {};
+  document.getElementById("p4NoReplyBody").innerHTML = Object.entries(nr).map(([k, v]) => `<tr>
+    <td><code>${esc(k)}</code></td><td class="num">${fmt(v.weighted_intercept_pct, 2)}%</td><td class="num">${fmt(v.total_innocent_inr_days, 1)}</td><td class="num">${v.total_wrong_hold_accounts}</td></tr>`).join("");
+  const ls = data.phase4_policy_benchmark?.lag_sweep || {};
+  document.getElementById("lagSweepBody").innerHTML = Object.entries(ls).map(([lag, row]) => `<tr>
+    <td><code>${esc(lag)}</code></td>` + ["full_freeze", "onetime_prop", "onetime_ceiling", "holdright_start_low", "holdright_cost_init"].map((p) =>
+    `<td class="num">${row[p] ? `${row[p].weighted_intercept_pct.toFixed(1)}% (${fmt(row[p].total_innocent_inr_days, 0)}d)` : "—"}</td>`).join("") + `</tr>`).join("");
+  const ps = data.phase4_policy_benchmark?.per_scenario_lag30m || {};
+  document.getElementById("perScenBody").innerHTML = Object.entries(ps).map(([fam, row]) => `<tr>
+    <td><code>${esc(fam)}</code></td>` + ["full_freeze", "onetime_prop", "onetime_ceiling", "holdright_start_low", "holdright_cost_init"].map((p) =>
+    `<td class="num">${row[p] ? `${row[p].intercept_pct.toFixed(0)}%` : "—"}</td>`).join("") + `</tr>`).join("");
+}
+
+async function runWorkflow() {
+  const res = await fetch(`${API}/workflow/simulate`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      scenario: document.getElementById("wfScen").value,
+      lea_timer_anchor: document.getElementById("wfAnchor").value,
+      try_self_approve: document.getElementById("wfSelfChk").checked,
+    }),
+  });
+  const d = await res.json();
+  let html = "";
+  if (d.self_approve_blocked) {
+    html += `<div class="callout warn"><strong>Maker-Checker Blocked Self-Approval:</strong> ${esc(d.self_approve_blocked)}</div>`;
+  }
+  html += `<div class="kpis">
+    <div class="kpi"><div class="k">Final Status</div><div class="v" style="font-size:17px;color:var(--lime)">${esc(d.final_status)}</div></div>
+    <div class="kpi"><div class="k">Final Hold</div><div class="v" style="font-size:17px">₹${fmt(d.final_hold_inr, 0)}</div></div>
+    <div class="kpi"><div class="k">Anchor Mode</div><div class="v" style="font-size:15px">${esc(d.lea_timer_anchor)}</div></div>
+    <div class="kpi"><div class="k">5-Yr Retain Until</div><div class="v" style="font-size:15px">${esc((d.retain_until || "").slice(0, 10))}</div></div>
+    <div class="kpi"><div class="k">Audit Chain</div><div class="v" style="font-size:17px;color:var(--lime)">${d.audit_integrity.is_valid ? "VALID ✓" : "BROKEN"}</div></div>
+  </div>`;
+  html += `<table><thead><tr><th>Decision ID</th><th>Timestamp (UTC)</th><th>Action</th><th class="num">Hold (₹)</th><th>Reason Code</th><th>Detail</th><th>Hash</th></tr></thead><tbody>`
+    + d.steps.map((s) => `<tr><td><code>${esc(s.decision_id)}</code></td><td>${esc(s.at.slice(0, 19).replace("T", " "))}</td>
+        <td><span class="pill blue">${esc(s.action)}</span></td><td class="num">${fmt(s.hold_inr, 0)}</td>
+        <td><code>${esc(s.reason_code)}</code></td><td>${esc(s.detail)}</td><td><code>${esc(s.hash_short)}…</code></td></tr>`).join("")
+    + `</tbody></table>`;
+  document.getElementById("wfOut").innerHTML = html;
+}
+document.getElementById("wfRunBtn").addEventListener("click", runWorkflow);
+
+// Docs, UML & Career Explorer
+let docsLoaded = false;
+async function loadCatalog() {
+  const res = await fetch(`${API}/artifacts`);
+  const d = await res.json();
+  docsLoaded = true;
+  const groups = {};
+  d.artifacts.forEach((a) => { (groups[a.group] = groups[a.group] || []).push(a); });
+  let html = "";
+  Object.entries(groups).forEach(([g, items]) => {
+    html += `<div class="doc-grp">${esc(g)}</div>`;
+    items.forEach((a) => { html += `<button class="doc-item" data-slug="${esc(a.slug)}">${esc(a.title)}</button>`; });
+  });
+  document.getElementById("docList").innerHTML = html;
+  document.querySelectorAll(".doc-item").forEach((btn) => btn.addEventListener("click", () => openArtifact(btn.dataset.slug)));
+  openArtifact("uml_02_component");
+}
+
+async function openArtifact(slug) {
+  document.querySelectorAll(".doc-item").forEach((b) => b.classList.toggle("active", b.dataset.slug === slug));
+  document.getElementById("docContent").textContent = "Loading...";
+  document.getElementById("docMermaid").innerHTML = "";
+  const res = await fetch(`${API}/artifacts/${encodeURIComponent(slug)}`);
+  const d = await res.json();
+  document.getElementById("docTitle").textContent = d.title;
+  document.getElementById("docGhLink").href = d.github_url;
+  document.getElementById("docContent").textContent = d.content;
+  if (d.mermaid && window.mermaid) {
+    try {
+      const { svg } = await mermaid.render("mm_" + Date.now(), d.mermaid);
+      document.getElementById("docMermaid").innerHTML = `<div class="mermaid-box">${svg}</div>`;
+    } catch (_) {
+      document.getElementById("docMermaid").innerHTML = "";
+    }
+  }
 }
 
 refresh();
 loadBenchmarks();
+runWorkflow();
 </script>
 </body>
 </html>

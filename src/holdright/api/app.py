@@ -11,8 +11,12 @@ from .service import (
     POLICY_REGISTRY,
     compare_policies,
     get_case_bundle,
+    list_artifacts,
     list_cases,
     load_benchmark_reports,
+    read_artifact,
+    run_tamper_demo,
+    simulate_workflow_journey,
 )
 
 app = FastAPI(
@@ -121,3 +125,58 @@ def api_compare(req: CompareRequest) -> dict[str, object]:
 @app.get("/benchmarks")
 def api_benchmarks() -> dict[str, object]:
     return load_benchmark_reports()
+
+
+class TamperRequest(BaseModel):
+    family: str = "hold_gaming_2027"
+    lag_minutes: int = Field(default=30, ge=0, le=10080)
+    policy_name: str = "holdright_cost_init"
+    tamper_index: int | None = 0
+
+
+@app.post("/audit/tamper-demo")
+def api_tamper_demo(req: TamperRequest) -> dict[str, object]:
+    try:
+        return run_tamper_demo(
+            req.family,
+            lag_minutes=req.lag_minutes,
+            policy_name=req.policy_name,
+            tamper_index=req.tamper_index,
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+class WorkflowSimRequest(BaseModel):
+    scenario: str = "no_reply_day31_lift"
+    lea_timer_anchor: str = "police_reference"
+    try_self_approve: bool = False
+
+
+@app.post("/workflow/simulate")
+def api_workflow_sim(req: WorkflowSimRequest) -> dict[str, object]:
+    try:
+        return simulate_workflow_journey(
+            scenario=req.scenario,
+            lea_timer_anchor=req.lea_timer_anchor,
+            try_self_approve=req.try_self_approve,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@app.get("/artifacts")
+def api_list_artifacts() -> dict[str, object]:
+    return {"artifacts": list_artifacts()}
+
+
+@app.get("/artifacts/{slug}")
+def api_read_artifact(slug: str) -> dict[str, object]:
+    try:
+        return read_artifact(slug)
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

@@ -24,6 +24,28 @@ from holdright.workflow import ApproverRole, CaseWorkflowConfig, CaseWorkflowEng
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REPORTS_DIR = REPO_ROOT / "reports"
+DOCS_DIR = REPO_ROOT / "docs"
+
+DOC_CATALOG: dict[str, dict[str, str]] = {
+    "01_srs": {"title": "01 — Software Requirements (SRS)", "path": "01_srs.md", "group": "Engineering Docs"},
+    "02_sdd": {"title": "02 — Software Design (SDD & ADRs)", "path": "02_sdd.md", "group": "Engineering Docs"},
+    "03_rbi_mapping": {"title": "03 — RBI/2026-27/311 Mapping Matrix", "path": "03_rbi_mapping.md", "group": "Engineering Docs"},
+    "04_prior_work": {"title": "04 — Prior Work & Licence Audit", "path": "04_prior_work_and_licenses.md", "group": "Engineering Docs"},
+    "05_evolution": {"title": "05 — Past → Present → 2027–28 Evolution", "path": "05_problem_evolution_and_roadmap.md", "group": "Engineering Docs"},
+    "06_model_card": {"title": "06 — Phase 2 ML Model Card", "path": "06_ml_model_card.md", "group": "Engineering Docs"},
+    "07_policy_eval": {"title": "07 — Phase 4 Policy Evaluation", "path": "07_policy_eval_summary.md", "group": "Engineering Docs"},
+    "08_final_report": {"title": "08 — Final Evaluation Report (v1.0.0)", "path": "08_final_evaluation_report.md", "group": "Engineering Docs"},
+    "uml_01_use_case": {"title": "Use Case Diagram", "path": "uml/01_use_case.md", "group": "UML Diagrams"},
+    "uml_02_component": {"title": "Component & Architecture", "path": "uml/02_component_architecture.md", "group": "UML Diagrams"},
+    "uml_03_class": {"title": "Class / Domain Model", "path": "uml/03_class_domain_model.md", "group": "UML Diagrams"},
+    "uml_04_sequence": {"title": "Sequence — Event to Hold", "path": "uml/04_sequence_event_hold.md", "group": "UML Diagrams"},
+    "uml_05_state": {"title": "State Machine — Hold Lifecycle", "path": "uml/05_state_hold_lifecycle.md", "group": "UML Diagrams"},
+    "uml_06_activity": {"title": "Activity — Policy Decision", "path": "uml/06_activity_policy_decision.md", "group": "UML Diagrams"},
+    "career_video": {"title": "Demo Video Script (2:45)", "path": "career/demo_video_script.md", "group": "Career Pack"},
+    "career_article": {"title": "Technical Article Draft", "path": "career/technical_article.md", "group": "Career Pack"},
+    "career_resume": {"title": "Honest Resume Bullets", "path": "career/resume_bullets.md", "group": "Career Pack"},
+    "career_qa": {"title": "Mock Interview Q&A (12 Qs)", "path": "career/mock_interview_qa.md", "group": "Career Pack"},
+}
 
 POLICY_REGISTRY: tuple[str, ...] = (
     "holdright_cost_init",
@@ -277,3 +299,190 @@ def load_benchmark_reports() -> dict[str, Any]:
     if p7.exists():
         out["phase7_final_test"] = json.loads(p7.read_text(encoding="utf-8"))
     return out
+
+
+def run_tamper_demo(
+    family: str = "hold_gaming_2027",
+    *,
+    lag_minutes: int = 30,
+    policy_name: str = "holdright_cost_init",
+    tamper_index: int | None = 0,
+) -> dict[str, Any]:
+    """Run audit log verification, optionally tampering 1 paisa to demonstrate detection."""
+    from dataclasses import replace
+
+    if family not in SCENARIO_FAMILIES:
+        raise KeyError(f"Unknown scenario family {family!r}")
+    policy = build_policy(policy_name)
+    case = generate_scenario(
+        family,
+        complaint_lag=timedelta(minutes=lag_minutes),
+        seed=42,
+        include_customer_reply=(family == "innocent_merchant"),
+    )
+    audit = AuditLog()
+    simulate_case(case, policy, audit_log=audit)
+    orig_ok, orig_idx = audit.verify_integrity()
+
+    tampered = False
+    tamper_note = "No tampering applied."
+    if tamper_index is not None and len(audit._records) > 0:
+        idx = min(max(tamper_index, 0), len(audit._records) - 1)
+        old_rec = audit._records[idx]
+        audit._records[idx] = replace(old_rec, new_hold_minor=old_rec.new_hold_minor + 100)
+        tampered = True
+        tamper_note = (
+            f"Mutated record #{idx} ({old_rec.decision_id}) by +₹1.00 "
+            f"(from ₹{old_rec.new_hold_minor / 100:.2f} to ₹{(old_rec.new_hold_minor + 100) / 100:.2f})."
+        )
+
+    after_ok, after_idx = audit.verify_integrity()
+    return {
+        "family": family,
+        "policy_name": policy_name,
+        "n_records": len(audit.records),
+        "before_tamper": {"is_valid": orig_ok, "first_broken_index": orig_idx},
+        "tampered": tampered,
+        "tamper_note": tamper_note,
+        "after_tamper": {"is_valid": after_ok, "first_broken_index": after_idx},
+    }
+
+
+def simulate_workflow_journey(
+    *,
+    scenario: str = "no_reply_day31_lift",
+    lea_timer_anchor: str = "police_reference",
+    try_self_approve: bool = False,
+) -> dict[str, Any]:
+    """Run an interactive RBI/2026-27/311 excerpt CaseWorkflowEngine trace."""
+    from datetime import datetime, timezone
+
+    t0 = datetime(2027, 7, 1, 10, 0, tzinfo=timezone.utc)
+    audit = AuditLog()
+    wf = CaseWorkflowEngine(
+        config=CaseWorkflowConfig(lea_timer_anchor=lea_timer_anchor),
+        audit_log=audit,
+    )
+    c = wf.create_case(
+        case_id=f"WF-{scenario.upper()[:10]}",
+        account_id="ACCT-DEMO-01",
+        seed_tx_id="TX-DEMO-01",
+        maker_id="ANALYST-01",
+        created_at=t0,
+    )
+    wf.submit_for_approval(c, now=t0, proposed_hold_minor=2_500_000, event_id="SUB-1")
+
+    blocked_error = None
+    if try_self_approve:
+        try:
+            wf.approve_and_place_hold(
+                c,
+                approver_id="ANALYST-01",
+                approver_role=ApproverRole.SENIOR_OFFICER,
+                hold_amount_minor=2_500_000,
+                now=t0,
+                event_id="SELF-APP",
+            )
+        except PermissionError as exc:
+            blocked_error = str(exc)
+
+    wf.approve_and_place_hold(
+        c,
+        approver_id="OFFICER-02",
+        approver_role=ApproverRole.SENIOR_OFFICER,
+        hold_amount_minor=2_500_000,
+        now=t0,
+        event_id="APP-1",
+    )
+
+    if scenario == "customer_cleared":
+        wf.record_customer_reply(
+            c, now=t0 + timedelta(days=3), event_id="REP-1", summary="Invoice & delivery proof uploaded"
+        )
+        wf.complete_bank_review(
+            c,
+            satisfied=True,
+            now=t0 + timedelta(days=6),
+            event_id="REV-1",
+            note="Explanation verified genuine; partial hold lifted.",
+        )
+    elif scenario == "lea_directive_freeze":
+        wf.advance_timers(c, now=t0 + timedelta(days=7, seconds=1))
+        wf.record_lea_directive(
+            c, now=t0 + timedelta(days=18), event_id="LEA-1", directive_ref="BNSS-SIM-2027-042"
+        )
+        wf.close_restored(
+            c, now=t0 + timedelta(days=52), event_id="REST-1", note="Lawful restoration order completed."
+        )
+    else:  # no_reply_day31_lift
+        t_esc = t0 + timedelta(days=7, seconds=1)
+        wf.advance_timers(c, now=t_esc)
+        t_lift = (
+            t0 + timedelta(days=30, seconds=1)
+            if lea_timer_anchor == "hold_date"
+            else t_esc + timedelta(days=30, seconds=1)
+        )
+        wf.advance_timers(c, now=t_lift)
+        wf.complete_edd_release(
+            c,
+            now=t_lift + timedelta(hours=2),
+            event_id="EDD-1",
+            edd_note="No statutory directive within 30d; EDD cleared and hold lifted on day 31.",
+        )
+
+    ok, bad_idx = audit.verify_integrity()
+    return {
+        "scenario": scenario,
+        "lea_timer_anchor": lea_timer_anchor,
+        "self_approve_blocked": blocked_error,
+        "final_status": c.status.value,
+        "final_hold_inr": round(c.hold_amount_minor / 100.0, 2),
+        "retain_until": c.retain_until.isoformat() if c.retain_until else None,
+        "audit_integrity": {"is_valid": ok, "first_broken_index": bad_idx},
+        "steps": [
+            {
+                "decision_id": r.decision_id,
+                "at": r.decided_at.isoformat(),
+                "action": r.action.value,
+                "hold_inr": round(r.new_hold_minor / 100.0, 2),
+                "reason_code": r.reason_code,
+                "detail": r.reason_detail,
+                "hash_short": r.entry_hash[:12],
+            }
+            for r in audit.records
+        ],
+    }
+
+
+def list_artifacts() -> list[dict[str, str]]:
+    items = []
+    for slug, meta in DOC_CATALOG.items():
+        if (DOCS_DIR / meta["path"]).exists():
+            items.append({"slug": slug, "title": meta["title"], "group": meta["group"], "path": meta["path"]})
+    return items
+
+
+def read_artifact(slug: str) -> dict[str, str]:
+    meta = DOC_CATALOG.get(slug)
+    if meta is None:
+        raise KeyError(f"Unknown artifact slug {slug!r}")
+    full = DOCS_DIR / meta["path"]
+    if not full.exists():
+        raise FileNotFoundError(f"Artifact file missing: {meta['path']}")
+    raw = full.read_text(encoding="utf-8")
+    # Extract Mermaid diagram block cleanly when present for native browser rendering.
+    mermaid = ""
+    marker = "```mermaid"
+    if marker in raw:
+        start = raw.index(marker) + len(marker)
+        end = raw.index("```", start)
+        mermaid = raw[start:end].strip()
+    return {
+        "slug": slug,
+        "title": meta["title"],
+        "group": meta["group"],
+        "path": meta["path"],
+        "content": raw,
+        "mermaid": mermaid,
+        "github_url": f"https://github.com/harshkhamkar26/holdright/blob/main/docs/{meta['path']}",
+    }
