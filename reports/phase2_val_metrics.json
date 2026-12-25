@@ -1,0 +1,236 @@
+{
+  "dataset": "IBM AML HI-Small (CDLA-Sharing-1.0, active window Sep 1-10, non-self-loop)",
+  "excluded_note": "Sep 11-18 tail excluded (1,108 rows, 655 positives; background halted Sep 10)",
+  "splits": {
+    "train_days": [
+      "2022-09-01",
+      "2022-09-02",
+      "2022-09-03",
+      "2022-09-04",
+      "2022-09-05",
+      "2022-09-06"
+    ],
+    "val_cal_days": [
+      "2022-09-07"
+    ],
+    "val_eval_days": [
+      "2022-09-08"
+    ],
+    "sealed_test_days": [
+      "2022-09-09",
+      "2022-09-10"
+    ],
+    "sealed_test_evaluated": false
+  },
+  "day_manifest": {
+    "2022-09-01": {
+      "n_rows": 607511,
+      "n_pos": 321
+    },
+    "2022-09-02": {
+      "n_rows": 738969,
+      "n_pos": 408
+    },
+    "2022-09-03": {
+      "n_rows": 203050,
+      "n_pos": 390
+    },
+    "2022-09-04": {
+      "n_rows": 203066,
+      "n_pos": 405
+    },
+    "2022-09-05": {
+      "n_rows": 472251,
+      "n_pos": 470
+    },
+    "2022-09-06": {
+      "n_rows": 471688,
+      "n_pos": 530
+    },
+    "2022-09-07": {
+      "n_rows": 472361,
+      "n_pos": 497
+    },
+    "2022-09-08": {
+      "n_rows": 472365,
+      "n_pos": 539
+    },
+    "2022-09-09": {
+      "n_rows": 641223,
+      "n_pos": 513
+    },
+    "2022-09-10": {
+      "n_rows": 203934,
+      "n_pos": 441
+    }
+  },
+  "val_eval_metrics": {
+    "rules_v1": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.047017191310057924,
+      "roc_auc": 0.8502864511536898,
+      "brier_score": 0.08757853388000028,
+      "ece_10bin": 0.26480825769272787,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 45.0,
+          "precision_at_k": 0.09533898305084745,
+          "recall_at_k": 0.08348794063079777
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 79.0,
+          "precision_at_k": 0.03344623200677392,
+          "recall_at_k": 0.14656771799628943
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 79.0,
+          "precision_at_k": 0.01672311600338696,
+          "recall_at_k": 0.14656771799628943
+        }
+      }
+    },
+    "logreg_tabular": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.011179286091591004,
+      "roc_auc": 0.8794179392584011,
+      "brier_score": 0.001131673895425883,
+      "ece_10bin": 1.1355478911287013e-05,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 5.0,
+          "precision_at_k": 0.01059322033898305,
+          "recall_at_k": 0.00927643784786642
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 45.0,
+          "precision_at_k": 0.01905165114309907,
+          "recall_at_k": 0.08348794063079777
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 70.0,
+          "precision_at_k": 0.014817950889077053,
+          "recall_at_k": 0.12987012987012986
+        }
+      }
+    },
+    "logreg_tabular_plus_graph": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.023308210450575614,
+      "roc_auc": 0.9526391257863392,
+      "brier_score": 0.001169063559990893,
+      "ece_10bin": 0.00045500186718971285,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 19.0,
+          "precision_at_k": 0.04025423728813559,
+          "recall_at_k": 0.03525046382189239
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 59.0,
+          "precision_at_k": 0.02497883149872989,
+          "recall_at_k": 0.10946196660482375
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 115.0,
+          "precision_at_k": 0.024343776460626586,
+          "recall_at_k": 0.21335807050092764
+        }
+      }
+    },
+    "lightgbm_tabular": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.05882777911993471,
+      "roc_auc": 0.9226717642294269,
+      "brier_score": 0.001123024682236412,
+      "ece_10bin": 0.0006919650352104187,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 67.0,
+          "precision_at_k": 0.1419491525423729,
+          "recall_at_k": 0.12430426716141002
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 177.0,
+          "precision_at_k": 0.07493649449618967,
+          "recall_at_k": 0.32838589981447125
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 230.0,
+          "precision_at_k": 0.04868755292125317,
+          "recall_at_k": 0.4267161410018553
+        }
+      }
+    },
+    "lightgbm_tabular_plus_graph": {
+      "n_samples": 472365,
+      "n_positives": 539,
+      "prevalence": 0.0011410667598149736,
+      "pr_auc": 0.4564728407669512,
+      "roc_auc": 0.982480452311643,
+      "brier_score": 0.0008185177740923389,
+      "ece_10bin": 0.0004537629146780294,
+      "at_review_capacity": {
+        "0.10%": {
+          "alerts": 472.0,
+          "tp": 244.0,
+          "precision_at_k": 0.5169491525423728,
+          "recall_at_k": 0.45269016697588127
+        },
+        "0.50%": {
+          "alerts": 2362.0,
+          "tp": 341.0,
+          "precision_at_k": 0.1443691786621507,
+          "recall_at_k": 0.6326530612244898
+        },
+        "1.00%": {
+          "alerts": 4724.0,
+          "tp": 393.0,
+          "precision_at_k": 0.0831922099915326,
+          "recall_at_k": 0.7291280148423006
+        }
+      }
+    }
+  },
+  "lightgbm_full_gain_importance": {
+    "channel_id": 0.28017315089794986,
+    "pair_seen_prior": 0.13462397334303083,
+    "log_amount_paid": 0.11033065616834004,
+    "src_in_count_prior": 0.07783587302723842,
+    "src_unique_dst_prior": 0.07045709293409047,
+    "dst_unique_src_prior": 0.04795046599214596,
+    "day_of_week": 0.044629693885204394,
+    "src_out_count_24h": 0.037985068123347815,
+    "reverse_edge_seen_prior": 0.031074608515074157,
+    "dst_in_count_prior": 0.03067559702962575,
+    "currency_id": 0.030342234744426176,
+    "src_out_count_prior": 0.029282792481426366,
+    "hour_of_day": 0.020729162785696306,
+    "src_secs_since_last_in": 0.02054028935792346,
+    "dst_out_count_prior": 0.017184568674695345,
+    "src_in_sum_24h_log": 0.015453362446610174,
+    "is_cross_bank": 0.0007314095931744611,
+    "is_round_amount": 0.0,
+    "is_fx_mismatch": 0.0,
+    "is_self_loop": 0.0
+  }
+}

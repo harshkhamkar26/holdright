@@ -2,7 +2,7 @@
 
 > **An evidence-updating debit-hold system** — studying how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
-**Status:** Phase 1 Complete (Event-Time Replay Engine, Anti-Leakage Tests, IBM AML / AMLSim Adapters & 7 Scam/2027–28 Scenarios) — awaiting Phase 2 approval  
+**Status:** Phase 2 Complete (Causal Features + Rules / LogReg / LightGBM + Platt Calibration; PR-AUC `0.4565` vs `0.0588` tabular-only on Val-Eval, sealed test untouched) — awaiting Phase 3 approval  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
 **Disclaimer:** Research and engineering prototype built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or real-world Indian UPI performance.**
 
@@ -51,6 +51,7 @@ If it loses against a simpler baseline, we will report that honestly.
 - [`docs/03_rbi_mapping.md`](docs/03_rbi_mapping.md) — RBI 27 Nov 2026 (`RBI/2026-27/311`) SOP verification matrix *(pending official PDF check)*
 - [`docs/04_prior_work_and_licenses.md`](docs/04_prior_work_and_licenses.md) — Prior-work audit, licence matrix & clean-room rules
 - [`docs/05_problem_evolution_and_roadmap.md`](docs/05_problem_evolution_and_roadmap.md) — Past → Present → 2027–2028 threats & phased roadmap
+- [`docs/06_ml_model_card.md`](docs/06_ml_model_card.md) — Phase 2 causal ML model card, ablation table, failure log & caveats
 - [`data/README.md`](data/README.md) — Dataset provenance, download instructions, licences & checksums
 
 ### UML Diagrams (Mermaid — renders natively on GitHub)
@@ -73,8 +74,8 @@ If it loses against a simpler baseline, we will report that honestly.
 |---|---|---|
 | **0** | Repo setup, SRS/SDD, UML suite, prior-work & licence audit, dataset download & checksums | **Done** |
 | **1** | Event-time replay engine, anti-leakage tests, IBM AML loader & 7 scam/adversarial scenarios | **Done (16/16 pytest)** |
-| **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | **Next** |
-| **3** | FIFO, LIFO, Proportional tracing engines with exact `Decimal`/minor-unit conservation tests | Planned |
+| **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | **Done (19/19 pytest; Val PR-AUC 0.4565)** |
+| **3** | FIFO, LIFO, Proportional tracing engines with exact `Decimal`/minor-unit conservation tests | **Next** |
 | **4** | Hold-update policy + 5 baselines + analyst-capacity simulator + adversarial & 2027–2028 stress tests | Planned |
 | **5** | Case workflow mapped line-by-line to official RBI 27 Nov 2026 PDF text (effective 1 Jul 2027) | Planned |
 | **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | Planned |
