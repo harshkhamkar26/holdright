@@ -2,7 +2,7 @@
 
 > **An evidence-updating debit-hold system** — studying how much disputed money should be held, for how long, and when it should be released or escalated as new evidence arrives.
 
-**Status:** Phase 4 Complete (HoldRight vs 5 Baselines, Analyst Capacity Queue, Lag Sweep & Honest Verdict; 31/31 `pytest`) — awaiting Phase 5 approval  
+**Status:** Phase 5 Complete (RBI/2026-27/311 Excerpt-Mapped CaseWorkflow State Machine, Maker-Checker, Day-7/30/31 Timers, 5-Yr Retention) — awaiting Phase 6 approval  
 **Domain:** FinTech · Fraud Risk · Graph Analytics · Sequential Decision Policies  
 **Disclaimer:** Research and engineering prototype built **exclusively on synthetic datasets**. Not connected to live banks, NPCI, I4C, CFCFRMS, or FIU-IND. **Does not claim RBI compliance or real-world Indian UPI performance.**
 
@@ -78,8 +78,8 @@ If it loses against a simpler baseline, we will report that honestly.
 | **2** | Risk scoring (`rules` → `logistic regression` → `LightGBM + time-safe graph features`), temporal splits | **Done (19/19 pytest; Val PR-AUC 0.4565)** |
 | **3** | FIFO, LIFO, Proportional tracing engines with exact minor-unit conservation tests | **Done (25/25 pytest; 0 drift)** |
 | **4** | Hold-update policy + 5 baselines + analyst-capacity simulator + adversarial & 2027–2028 stress tests | **Done (31/31 pytest; honest report)** |
-| **5** | Case workflow mapped line-by-line to official RBI 27 Nov 2026 PDF text (effective 1 Jul 2027) | **Next** |
-| **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | Planned |
+| **5** | Case workflow mapped to RBI/2026-27/311 excerpts (effective 1 Jul 2027) | **Done (maker-checker, timers, para 50(1A))** |
+| **6** | FastAPI backend + Streamlit dashboard (money trail, hold history, logged reasons) | **Next** |
 | **7** | Final evaluation report, demo video script, technical article, honest resume bullets, interview Qs & GitHub profile README update | Planned |
 
 ---

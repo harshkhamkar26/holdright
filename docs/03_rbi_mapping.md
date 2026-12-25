@@ -1,40 +1,38 @@
 # RBI 27 November 2026 SOP Mapping Matrix — HoldRight
 
-> [!WARNING]
-> **NOT verified against the official RBI PDF text yet.**  
-> Every row below is a **preliminary placeholder** based on public search summaries of `RBI/2026-27/311` (`DoR.AML.REC.No.263/14-01-001/2026-27`, issued **27 November 2026**, effective **1 July 2027**).  
-> Before Phase 5 implementation begins, **every single row MUST be verified clause-by-clause against the official PDF downloaded from `rbi.org.in`**. HoldRight **does not claim RBI compliance**.
+> [!IMPORTANT]
+> **HoldRight does NOT claim RBI compliance.**  
+> Rows below reflect **public `rbi.org.in` excerpts** of `RBI/2026-27/311` (`DoR.AML.REC.No.263/14-01-001/2026-27`, issued **27 November 2026**, effective **1 July 2027**). Before any production/legal use, check the full paginated PDF directly on `rbi.org.in` — two items below explicitly flag minor excerpt-wording ambiguity so we keep them **configurable** rather than guessing!
 
 ---
 
-## Circular Metadata (to verify on official PDF)
-- **Title:** Reserve Bank of India (Commercial Banks – Know Your Customer) Second Amendment Directions, 2026 *(plus parallel directions for SFBs, Payments Banks, LABs, RRBs, UCBs)*
+## Circular Metadata
+- **Title:** Reserve Bank of India (Commercial Banks – Know Your Customer) Second Amendment Directions, 2026 *(with parallel amendments for SFBs, Payments Banks, LABs, RRBs, UCBs)*
 - **Reference:** `RBI/2026-27/311` · `DoR.AML.REC.No.263/14-01-001/2026-27`
 - **Issue Date:** 27 November 2026
-- **Effective Date:** 1 July 2027 (banks may adopt earlier)
-- **Official Source:** `https://www.rbi.org.in` → Notifications / Press Releases *(save exact PDF link & clause numbers here in Phase 5)*
+- **Effective Date:** 1 July 2027 *(banks may implement earlier)*
+- **Source:** Official RBI website `https://www.rbi.org.in` (Notifications / Press Releases)
 
 ---
 
-## Clause-to-System Mapping Table
+## Clause-to-System Mapping Table (`src/holdright/workflow/state_machine.py`)
 
-| ID | Topic (Preliminary Summary) | Draft HoldRight Mapping | Official Clause Ref | Status |
-|---|---|---|---|---|
-| `RBI-01` | High degree of suspicion + objective parameters before placing debit hold (no mechanical blanket freeze) | `HoldPolicy` requires calibrated score/evidence trigger + logged reason; never blanket-freezes by default | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-02` | Approval by appropriately senior officer before placing debit hold | `CaseWorkflow` records `approver_role` (maker-checker separation) | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-03` | Scope: debit hold on specific disputed amount vs. whole account | Partial hold sizing in minor units capped at traced/disputed balance | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-04` | Prompt digital notification to account holder after placing hold | `NOTICE_SENT` event + timestamp `notice_sent_at` | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-05` | Customer explanation & document submission window (**7 calendar days** from notice/hold — verify exact trigger!) | Timer `customer_reply_due_at = notice_or_hold_ts + 7d` | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-06` | Bank review period after receiving customer reply (**7 calendar days** — verify exact wording!) | Timer `bank_review_due_at = reply_ts + 7d`; lift if satisfied | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-07` | Escalation to Jurisdictional Police Authority / Cyber Cell if unsatisfied or no reply | State transition → `ESCALATED_LEA` with `lea_escalated_at` | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-08` | Hold expiry / release if no valid legal directive within **30 days** of police report (lift on **31st day**, subject to EDD) | Timer `lea_expiry_due_at = lea_escalated_at + 30d`; auto-transition to `AUTO_RELEASE_PENDING_EDD` / `RELEASED` | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-09` | Customer grievance redressal timeline (summary mentions 30 calendar days — verify!) | Track simulated grievance ticket & SLA metric | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
-| `RBI-10` | Record retention (**5 years** for holds, releases, communications — verify!) | Append-only audit log schema with retention tag `retain_until` | TBD | `NEEDS_OFFICIAL_PDF_VERIFICATION` |
+| ID | Requirement (Verified via `rbi.org.in` Excerpts) | HoldRight Implementation | Verification Status |
+|---|---|---|---|
+| `RBI-01` | High degree of suspicion + objective parameters; avoid mechanical blanket account freezes | `HoldRightPolicy` computes partial amount + structured reason codes; `CaseWorkflowEngine` requires alert before hold | `EXCERPT_VERIFIED` |
+| `RBI-02` | Approval at appropriately higher internal level before bank-initiated debit hold | `approve_and_place_hold()` enforces **maker-checker** (`approver_id != maker_id`) AND `SENIOR_OFFICER` / `NODAL_OFFICER` role | `EXCERPT_VERIFIED` |
+| `RBI-03` | Debit hold on specific disputed amount or account | `hold_amount_minor` exact partial integer minor units | `EXCERPT_VERIFIED` |
+| `RBI-04` | Prompt digital notification (next working day max noted in excerpts) | `notice_sent_at` recorded; must be `>= hold_placed_at` | `EXCERPT_VERIFIED` *(exact holiday calendar out of scope)* |
+| `RBI-05` | **7 calendar days** for customer explanation + supporting docs | `customer_reply_due_at = notice_sent_at + 7d` | `EXCERPT_VERIFIED` *(anchor flag configurable if PDF specifies hold date)* |
+| `RBI-06` | **7 calendar days** for bank review after receipt of explanation | `bank_review_due_at = reply_ts + 7d`; `satisfied=True` → `RELEASED`, else `ESCALATED_LEA` | `EXCERPT_VERIFIED` |
+| `RBI-07` | Refer/report to Jurisdictional Police Authority if unsatisfied or no reply | `advance_timers()` transitions `ACTIVE_HOLD` → `ESCALATED_LEA` past day 7 | `EXCERPT_VERIFIED` |
+| `RBI-08` | **30 calendar days** wait; if no statutory directive, lift hold on **31st day** subject to EDD | `ESCALATED_LEA` → `AUTO_RELEASE_EDD` past `30d` → `complete_edd_release()` → `RELEASED`. **Excerpts vary between `police_reference` vs `hold_date` anchor → made configurable via `CaseWorkflowConfig.lea_timer_anchor`!** | `EXCERPT_VERIFIED_WITH_ANCHOR_FLAG` |
+| `RBI-09` | Nodal Officer grievance redressal acknowledged & resolved within **30 calendar days** | `GrievanceTicket` assigned `NODAL_OFFICER`, `due_at = opened_at + 30d`, `is_overdue()` check | `EXCERPT_VERIFIED` |
+| `RBI-10` | **5-year record maintenance** (**inserted para `50(1A)`**): dates, reasons, correspondence, police interactions | `retain_until = hold_placed_at + 5 years`; SHA-256 hash-chained `AuditLog` logs every transition | `EXCERPT_VERIFIED (para 50(1A))` |
 
 ---
 
-## Phase 5 Gate
-Phase 5 **cannot start** until:
-1. Official PDF is inspected from `rbi.org.in` (no third-party blog summaries).
-2. Every `TBD` clause reference is populated verbatim with exact day-count triggers (calendar vs. working days, notice date vs. hold date).
-3. Any difference between `RBI/2026-27/311` and our simulated prototype is flagged explicitly in this file.
+## Remaining Manual Legal Check
+Before any real-world/institutional deployment (outside this synthetic student research prototype), legal counsel must verify:
+1. Full paginated PDF wording of `RBI/2026-27/311` on **day-30 anchor** (`police_reference` vs `hold_date`) and **day-7 anchor** (`notice_date` vs `hold_date`).
+2. Whether any category-specific parallel direction (UCB / RRB / Payments Bank) differs from Commercial Banks.

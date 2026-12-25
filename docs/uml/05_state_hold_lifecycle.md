@@ -1,7 +1,7 @@
 # 05 — State Machine: Debit Hold & Case Lifecycle
 
 > [!NOTE]
-> Window lengths shown (`7d`, `7d`, `30d / lift day 31`) are **preliminary placeholders** pending line-by-line verification against the official RBI `RBI/2026-27/311` PDF (27 Nov 2026, effective 1 Jul 2027) in Phase 5. See [`../03_rbi_mapping.md`](../03_rbi_mapping.md).
+> Mapped to public `rbi.org.in` excerpts of `RBI/2026-27/311` (27 Nov 2026, effective 1 Jul 2027), including `5-year` retention (para `50(1A)`), `30d` Nodal Officer grievance SLA, and configurable `lea_timer_anchor` (`police_reference` vs `hold_date`). **Does not claim RBI compliance.** See [`../03_rbi_mapping.md`](../03_rbi_mapping.md).
 
 ```mermaid
 stateDiagram-v2
