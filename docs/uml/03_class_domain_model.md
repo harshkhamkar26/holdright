@@ -87,6 +87,23 @@ classDiagram
         +check_conservation() bool
     }
 
+    class MultiRuleTracer {
+        -list~TransactionEvent~ _history
+        -bool _active
+        +observe_transaction(tx)
+        +activate_case(seed_tx_id)
+        +snapshot_account(account_id, event_id, as_of_time) TraceSnapshot
+        +conservation_reports() dict~str, ConservationReport~
+    }
+
+    class ConservationReport {
+        +str rule_name
+        +int seed_amount_minor
+        +int in_tracked_accounts_minor
+        +int dissipated_offramps_minor
+        +bool is_exact
+    }
+
     class FIFOTracer
     class LIFOTracer
     class ProportionalTracer
@@ -159,6 +176,10 @@ classDiagram
     FIFOTracer o-- TaintLot
     LIFOTracer o-- TaintLot
     ProportionalTracer ..> Account : reads balance
+    MultiRuleTracer o-- FIFOTracer
+    MultiRuleTracer o-- LIFOTracer
+    MultiRuleTracer o-- ProportionalTracer
+    MultiRuleTracer --> ConservationReport : verifies
     TracingRule --> TraceSnapshot : produces
     BaseHoldPolicy <|.. HoldRightPolicy
     BaseHoldPolicy <|.. BaselineStaticPolicy

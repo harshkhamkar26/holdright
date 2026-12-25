@@ -54,9 +54,11 @@ holdright/
 ### 3.1 Tracing Rules & Disagreement Band (per account `a` at event time `t`)
 When a confirmed or suspected complaint seeds tainted amount `S` at `(tx_seed, t_report)`, each tracing rule `r ∈ {FIFO, LIFO, PROP}` maintains its own exact tainted balance `B_r(a, t)` subject to `0 ≤ B_r(a, t) ≤ Balance(a, t)`:
 
-- **FIFO (*Clayton's Case*):** Account holds a queue of `(amount, taint_amount, ts)` lots. Outflows consume from the oldest lot first.
-- **LIFO:** Outflows consume from the newest lot first.
-- **Proportional (Haircut / *Barlow Clowes*):** Outflow `x` carries tainted fraction `x · B_PROP(a) / Balance(a)` (integer minor-unit floor with deterministic remainder rule).
+- **FIFO (*Clayton's Case*):** Homogeneous lot queue (`deque`). Outflows consume oldest lots first; zero rounding ever.
+- **LIFO:** Homogeneous lot stack. Outflows consume newest lots first; zero rounding ever.
+- **Proportional (Haircut / *Barlow Clowes*):** Outflow `x` carries exact integer floor `t_out = (x * B_PROP(a)) // Balance(a)`, invariant-checked so `0 <= t_out <= min(x, B_PROP)` and `0 <= B_PROP - t_out <= Balance - x`.
+- **Delayed Complaint Replay:** `MultiRuleTracer.activate_case(seed_tx_id)` replays strictly past-seen settled transfers (`visible_time <= current_time`) and then switches to live incremental updates—no future leakage.
+- **FX & Self-Loops:** Self-loops are no-ops; FX mismatches raise `ValueError` unless partitioned/converted upstream.
 
 At decision time `t`:
 - **Consensus floor:** `L(a, t) = min(B_FIFO(a, t), B_LIFO(a, t), B_PROP(a, t))`
