@@ -87,3 +87,7 @@ streamlit run src/holdright/dashboard/app.py
 - IBM AML `HI-Small`: **CDLA-Sharing-1.0** (not redistributed here)
 - IBM `AMLSim 20K`: **Apache-2.0** (not redistributed here)
 - Zero code copied from unlicensed prior-work repos (`Mule-Matrix`, `mulenet`).
+
+---
+
+*Part of Harsh Khamkar's **Applied AI & Agentic Systems** track — browse [more projects in this topic](https://github.com/harshkhamkar26?tab=repositories&q=topic%3Aapplied-ai) or return to the [GitHub Profile](https://github.com/harshkhamkar26).*
